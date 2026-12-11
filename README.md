@@ -1,27 +1,54 @@
-<div align="center">
+# RecoverFlow
 
-# ⚡ RecoverFlow
+A payments recovery engine for failed Razorpay payments. It reads payment and checkout events, works out the likely cause, proposes one bounded recovery action, and only acts after a deterministic policy check and a human approval. Every decision is written to a hash-chained audit log.
 
-### Policy-First AI Revenue Recovery & Payment Protection Engine
+Live demo: [recoverflow-ten.vercel.app](https://recoverflow-ten.vercel.app) ([dashboard](https://recoverflow-ten.vercel.app/app.html)). Synthetic data only, Razorpay Test Mode, and every money action needs a person to approve it.
 
-[![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
-[![Razorpay](https://img.shields.io/badge/Razorpay-Webhook_Integration-02042B?style=for-the-badge&logo=razorpay&logoColor=0079C1)](https://razorpay.com)
-[![Buildathon](https://img.shields.io/badge/Razorpay_AI-Buildathon_2026-6366F1?style=for-the-badge)](https://github.com/karthik1122-code/recoverflow)
-[![License](https://img.shields.io/badge/License-MIT-purple?style=for-the-badge)](LICENSE)
+## At a glance
 
-<br />
+**Why it is hard.** A payment failure can mean a bank timeout, an expired card, a failed mandate, a duplicate charge or a refund in progress. Treating them all as "retry" loses money and customer trust, and a webhook can arrive twice or out of order. The engine has to pick the least intrusive action the evidence supports, never act twice on one event, and leave a record nobody can quietly edit.
 
-**A policy-first AI revenue recovery agent built for Razorpay AI Buildathon — Track 03: AI Revenue Recovery.**
+**Measured results** (run them yourself with the commands below):
 
-### [▶ Live demo — recoverflow-ten.vercel.app](https://recoverflow-ten.vercel.app) · [Dashboard](https://recoverflow-ten.vercel.app/app.html)
+| Check | Result | Command |
+|---|---|---|
+| Hard diagnosis set, 47 hand-written cases (paraphrases, typos, Hinglish, refunds, conflicting signals) | 72.3% on the first run, 97.9% (46/47) after fixing what it found | `npm run evaluate:hard` |
+| Unsafe actions on that set (a case that must be held got queued for a customer) | 2 on the first run, 0 now | `npm run evaluate:hard` |
+| Policy checks on that set | 5 of 5 | `npm run evaluate:hard` |
+| Synthetic scenario suite, 21 records | 21 of 21 diagnoses and policy assertions | `npm run evaluate` |
+| Duplicate webhooks | 200 simultaneous deliveries to the Postgres store and 50 to the HTTP endpoint produce exactly one record | `npm test` with `TEST_DATABASE_URL` set |
+| Test suite | 50 tests: 43 run anywhere, 7 more run against Postgres (CI runs all of them) | `npm test` |
 
-Synthetic data only · Razorpay Test Mode · every money action needs human approval
+`npm test` also fails if hard-set accuracy drops below 95% or any unsafe action appears, so the numbers above are guarded in CI.
 
-</div>
+**Honest limits.**
+- The 47 hard cases were also used to fix the rules, so 97.9% is a regression gate, not a prediction of accuracy on new data.
+- Diagnosis is rule-based pattern matching over payment signals, not a language model. The design leaves room for an LLM classifier behind the same policy layer; that is not built.
+- All payment data is synthetic and Razorpay runs in Test Mode. No real merchant has used it.
 
----
+## How it works
 
-RecoverFlow finds revenue at risk, diagnoses the probable cause from payment and customer-intent signals, recommends one bounded recovery action, and preserves an audit trail for every decision.
+```mermaid
+flowchart LR
+  A[Razorpay webhook] --> B[Verify HMAC signature]
+  B -->|forged| X[Reject 400]
+  B --> C[Idempotency store\nPostgres or in-memory]
+  C -->|seen before| Y[Ignore duplicate]
+  C --> D[Diagnose cause\ncore.mjs]
+  D --> E[Policy layer\nconsent, confidence, value, retry limits]
+  E -->|blocked| F[Exception queue]
+  E --> G[Human approval]
+  G --> H[One bounded action\nmessage draft or retry]
+  D & E & G & H --> L[(Hash-chained audit log)]
+```
+
+## Run the tests
+
+```bash
+npm ci && npm test              # unit and HTTP tests
+npm run evaluate:hard           # the 47-case hard set
+TEST_DATABASE_URL=postgres://... npm test   # adds the 7 Postgres tests
+```
 
 ## Accounts and roles
 
@@ -97,13 +124,6 @@ In production, the diagnosis stage can use an LLM with structured JSON output pl
 
 Initially, the recovery logic treated any payment failure as a retry candidate. That would have retried a failed mandate repeatedly and may have contacted customers with a suspected duplicate charge. We added a policy engine that blocks retry-limit breaches, low-confidence diagnoses, and duplicate/dispute signals. Held cases now remain visible in the exception queue instead of being silently dropped.
 
-## Buildathon submission checklist
-
-- [ ] Publish this directory as a public GitHub repository.
-- [ ] Add a short screen recording / deployment link to this README.
-- [ ] Record a five-minute pitch: problem → live sweep → approval gate → metrics → architecture → failure recovery.
-- [ ] Replace the synthetic-demo outcome label with a real test-mode integration only if you can validate it end-to-end.
-
 ## Evaluation
 
 `npm run evaluate` runs a fixed 21-record synthetic **held-out scenario** suite covering transient failures, insufficient funds, mandates, duplicates, retry limits, unknown errors, and consent refusal. It reports diagnosis accuracy, policy-assertion accuracy, approval/hold counts, and a clearly labelled conservative recovery simulation. This is regression coverage, **not** a claim of live merchant performance.
@@ -123,16 +143,12 @@ What the first run found: the pattern `fund` matched "Refund processed" and "Fun
 
 - `npm test` validates core safety rules.
 - `npm run evaluate` produces reproducible benchmark output.
-- GitHub Actions runs both checks on every push.
+- GitHub Actions runs the tests (including the hard-set gate) and the scenario suite on every push, against a real Postgres service.
 - The only runtime dependency is `pg`, and it is loaded only when `DATABASE_URL` is set. Without it the app runs in memory with zero dependencies.
 
 ## Deployment
 
 The repository includes a Render blueprint and a step-by-step [deployment runbook](DEPLOY.md). It deploys the webhook receiver over HTTPS while keeping Test Mode secrets in the host's environment-variable store.
-
-## Buildathon application
-
-Use [SUBMISSION.md](SUBMISSION.md) for the form answers and five-minute demo flow.
 
 ## Project layout
 
