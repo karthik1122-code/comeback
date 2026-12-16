@@ -244,3 +244,18 @@ details p{color:var(--muted);padding:0 0 22px;animation:rise 0.3s both}
 .rot-wrap.ready{position:relative;transition:width 0.3s cubic-bezier(.7,0,.2,1)}
 .rot-wrap.ready .rot{position:absolute;left:0;top:0;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.rot,.rot-wrap.ready{transition:none}}
+
+/* ---------------------------------------------------------------------------
+   Skip link. A keyboard user met eight nav stops before the first word of the
+   page; this gives them one. It sits off-screen until focused, then lands as a
+   lime chip over the nav. Lime on ink reads in both themes, since --lime stays
+   bright and --ink stays dark in each.
+   The target carries tabindex="-1" because Safari does not move focus to a
+   fragment target on its own, so without it the link scrolls and the next Tab
+   returns to the top of the nav.
+--------------------------------------------------------------------------- */
+.skip{position:absolute;left:12px;top:-60px;z-index:200;background:var(--lime);color:var(--ink);
+  padding:9px 16px;border-radius:6px;font:600 14px/1 var(--sans,inherit);text-decoration:none;
+  transition:top .2s var(--ease-enter,ease)}
+.skip:focus{top:12px}
+#main:focus{outline:none}
