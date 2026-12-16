@@ -228,3 +228,19 @@ details p{color:var(--muted);padding:0 0 22px;animation:rise .5s both}
 }
 
 .verify{display:flex;align-items:center;gap:9px;font-size:11.5px;color:var(--green);letter-spacing:.06em;margin-top:6px}
+
+/* --- rotator ------------------------------------------------------------
+   The word left the slot by fading as well as sliding, and the next one
+   faded back in over half a second, so "Built for" sat next to an empty slot
+   for about a second of every cycle and read as a missing word. The slot is
+   already overflow-hidden, so sliding alone is enough: one word is always in
+   the box. */
+.rot{transition:transform .42s cubic-bezier(.7,0,.2,1)}
+.rot.out{transform:translateY(-110%);opacity:1}
+.rot.in{transform:translateY(110%);opacity:1;transition:none}
+/* With both words present the outgoing one slides up as the incoming one
+   slides in, so the slot is never empty. The wrap is only switched to this
+   mode by script, so without JavaScript the single word still sits in flow. */
+.rot-wrap.ready{position:relative;transition:width .42s cubic-bezier(.7,0,.2,1)}
+.rot-wrap.ready .rot{position:absolute;left:0;top:0;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.rot,.rot-wrap.ready{transition:none}}

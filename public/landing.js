@@ -53,11 +53,20 @@ $$('.trust b[data-count]').forEach(el => setTimeout(() => countUp(el), 1500));
 
 /* ---- rotating words ---- */
 const words = ['OTP timeouts', 'failed UPI mandates', 'overdue B2B invoices', 'abandoned checkouts', 'duplicate charges'];
-const rot = $('#rot'); let wi = 0;
-if (!reduce) setInterval(() => {
-  rot.classList.add('out');
-  setTimeout(() => { wi = (wi + 1) % words.length; rot.textContent = words[wi]; rot.classList.remove('out'); rot.classList.add('in'); void rot.offsetWidth; rot.classList.remove('in'); }, 480);
-}, 2400);
+const wrap = document.querySelector('.rot-wrap'); let cur = $('#rot'); let wi = 0;
+const fit = (el) => { wrap.style.width = el.getBoundingClientRect().width + 'px'; };
+fit(cur); wrap.classList.add('ready'); fit(cur);
+const spin = () => {
+  wi = (wi + 1) % words.length;
+  const next = document.createElement('span');
+  next.className = 'rot in'; next.textContent = words[wi];
+  wrap.append(next); void next.offsetWidth;
+  fit(next);
+  next.classList.remove('in');
+  const old = cur; old.classList.add('out'); cur = next;
+  setTimeout(() => old.remove(), 600);
+};
+setInterval(spin, 2400);
 
 /* ---- marquee ---- */
 const tags = ['issuer timeouts', 'insufficient funds', 'UPI mandate failures', 'overdue invoices', 'abandoned carts', 'duplicate charges', 'retry-limit breaches', 'consent refusals', 'unknown errors'];
