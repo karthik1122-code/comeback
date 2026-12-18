@@ -259,3 +259,12 @@ details p{color:var(--muted);padding:0 0 22px;animation:rise 0.3s both}
   transition:top .2s var(--ease-enter,ease)}
 .skip:focus{top:12px}
 #main:focus{outline:none}
+
+#demo { scroll-margin-top: 100px; padding-block: 40px; }
+#demo .h2 { margin: 12px 0; }
+.demo-options { display:flex; flex-wrap:wrap; gap:10px; margin:24px 0; }
+.demo-options button { border:1px solid var(--line2); padding:12px 18px; border-radius:24px; min-height:44px; }
+.demo-options button[aria-pressed=true] { background:var(--lime); color:var(--ink); }
+#demo article { background:var(--panel); border:1px solid var(--line2); padding:clamp(20px,4vw,48px); border-radius:18px; }
+#sample { color:var(--muted); }
+#verdict { color:var(--limetext); margin:12px 0; font-size:clamp(20px,3vw,36px); }

@@ -39,7 +39,7 @@
     </nav>
     <div class="nav-cta">
       <button class="icon-btn" id="themeToggle" aria-label="Toggle theme" title="Toggle theme (T)"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>
-      <a class="btn btn-dark magnetic" href="app.html">Open dashboard <span class="arr">→</span></a>
+      <a class="btn btn-dark magnetic" href="#demo">Try demo <span class="arr">→</span></a>
     </div>
   </header>
 
@@ -55,7 +55,7 @@
         <p class="lede">Every failed payment has a reason. RecoverFlow reads the evidence, picks <b>one</b> bounded recovery action, and waits for a human — leaving a tamper-evident trail behind every decision.</p>
         <p class="rotator" aria-live="off">Built for <span class="rot-wrap"><span class="rot" id="rot">OTP timeouts</span></span></p>
         <div class="hero-cta">
-          <a class="btn btn-lime magnetic" href="app.html">Run the live demo <span class="arr">→</span></a>
+          <a class="btn btn-lime magnetic" href="#demo">Run the live demo <span class="arr">→</span></a>
           <a class="btn btn-ghost magnetic" href="#engine">Watch the engine</a>
         </div>
         <ul class="trust">
@@ -70,7 +70,7 @@
         <div class="engine tilt" id="engineCard">
           <div class="engine-head">
             <span class="traffic"><i></i><i></i><i></i></span>
-            <span class="mono">POST /api/diagnose</span>
+            <span class="mono">POST /api/play/diagnose</span>
             <span class="live"><span class="dot"></span> LIVE ENGINE</span>
           </div>
           <div class="scanline" aria-hidden="true"></div>
@@ -93,6 +93,23 @@
       <div class="num reveal"><b data-count="21">21</b><span>held-out scenarios</span><p>Regression suite, reproducible with <code>npm run evaluate</code></p></div>
       <div class="num reveal"><b data-count="24" data-suffix="h">24h</b><span>retry window</span><p>At most one retry per payment per day</p></div>
       <div class="num reveal"><b data-count="0">0</b><span>dependencies</span><p>Pure Node. Nothing to patch, nothing to trust.</p></div>
+    </section>
+
+    <section id="demo" class="wrap">
+      <span class="eyebrow">Interactive demo · Synthetic events</span>
+      <h2 class="h2">Would you <em>retry?</em></h2>
+      <p>Choose a failed payment to see the engine's decision. No sign-in, messages or real payments.</p>
+      <div class="demo-options" role="group" aria-label="Payment scenario">
+        <button data-case="0">Issuer timeout</button>
+        <button data-case="2">Possible duplicate</button>
+        <button data-case="4">No consent</button>
+        <button data-case="6">High value</button>
+      </div>
+      <article aria-live="polite">
+        <p id="sample" class="mono"></p>
+        <h3 id="verdict">Choose a scenario</h3>
+        <p id="reason"></p>
+      </article>
     </section>
 
     <!-- HOW -->
@@ -153,7 +170,7 @@
           <span class="eyebrow">Guardrails</span>
           <h2 class="h2">Hard stops, <em>not suggestions.</em></h2>
           <p class="lede sm">These run on every event, before a human ever sees a recommendation.</p>
-          <a class="btn btn-dark magnetic" href="app.html#lab">Try to break them <span class="arr">→</span></a>
+          <a class="btn btn-dark magnetic" href="#demo">Try to break them <span class="arr">→</span></a>
         </div>
         <ul class="rules">
           <li class="rule reveal"><span class="code mono">NO_CONSENT</span><p>No contact after opt-out. Ever.</p></li>
@@ -182,14 +199,14 @@
         <div class="final-glow" aria-hidden="true"></div>
         <h2 class="display sm">Stop guessing why<br/>payments <span class="serif">fail.</span></h2>
         <p class="lede">Open the dashboard, run a sweep, and approve your first recovery in under a minute.</p>
-        <div class="hero-cta c"><a class="btn btn-lime lg magnetic" href="app.html">Open the dashboard <span class="arr">→</span></a><a class="btn btn-ghost lg magnetic" href="https://github.com/karthik1122-code/recoverflow">View on GitHub</a></div>
+        <div class="hero-cta c"><a class="btn btn-lime lg magnetic" href="#demo">Try the demo <span class="arr">→</span></a><a class="btn btn-ghost lg magnetic" href="https://github.com/karthik1122-code/recoverflow">View on GitHub</a></div>
       </div>
     </section>
   </main>
 
   <footer class="foot wrap">
     <div><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="18" height="18"><path d="M8 22V10h8a4 4 0 0 1 0 8h-8M15 18l7 4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>recover<em>flow</em></span></a><p class="muted">Policy-first AI revenue recovery.<br/>Built for the Razorpay AI Buildathon.</p></div>
-    <div><h4>Product</h4><a href="app.html">Dashboard</a><a href="app.html#lab">Decision lab</a><a href="app.html#audit">Audit trail</a></div>
+    <div><h4>Product</h4><a href="app.html">Dashboard</a><a href="#demo">Decision lab</a><a href="app.html#audit">Audit trail</a></div>
     <div><h4>Project</h4><a href="https://github.com/karthik1122-code/recoverflow">GitHub</a><a href="https://github.com/karthik1122-code/recoverflow/blob/main/ARCHITECTURE.md">Architecture</a><a href="https://github.com/karthik1122-code/recoverflow/blob/main/DEPLOY.md">Deploy</a></div>
     <div><h4>Maker</h4><a href="https://github.com/karthik1122-code">Karthik Uppari</a><a href="https://www.linkedin.com/in/karthik-uppari-4005a7373">LinkedIn</a></div>
     <div class="foot-bar mono"><span>© 2026 RecoverFlow · MIT</span><span>Razorpay Test Mode only · synthetic data</span></div>

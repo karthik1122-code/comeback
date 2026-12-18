@@ -144,3 +144,21 @@ new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { type('en'); o.
 const lab = $('#labCode');
 const LAB = `<span class="k">"diagnosis"</span>: {\n  <span class="k">"label"</span>: <span class="s">"transient_bank_failure"</span>,\n  <span class="k">"confidence"</span>: <span class="n">0.94</span>,\n  <span class="k">"recommended_action"</span>: <span class="s">"Offer one delayed retry"</span>\n},\n<span class="k">"decision"</span>: {\n  <span class="k">"policy_code"</span>: <span class="s">"HUMAN_GATE"</span>\n}`;
 new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect(); if (reduce) { lab.innerHTML = LAB; return; } const plain = LAB.replace(/<[^>]+>/g, ''); let i = 0; const tick = () => { i = Math.min(plain.length, i + 3); let shown = 0, out = ''; for (const part of LAB.split(/(<[^>]+>)/)) { if (part.startsWith('<')) { out += part; continue; } const take = Math.max(0, Math.min(part.length, i - shown)); out += part.slice(0, take); shown += part.length; } lab.innerHTML = out + (i < plain.length ? '' : ''); if (i < plain.length) setTimeout(tick, 16); }; tick(); }, { threshold: .4 }).observe(lab);
+
+// The playground uses only the stateless classifier. A stale response must
+// never replace the scenario the visitor just selected.
+let selection = 0;
+async function inspectScenario(button) {
+  const turn = ++selection;
+  const sample = SAMPLES[Number(button.dataset.case)];
+  for (const choice of $$('#demo [data-case]')) choice.setAttribute('aria-pressed', String(choice === button));
+  $('#sample').textContent = sample.n + ' · ' + inr(sample.e.amount);
+  $('#verdict').textContent = 'Checking policy…';
+  $('#reason').textContent = '';
+  const result = await classify(sample);
+  if (selection !== turn) return;
+  $('#verdict').textContent = result ? result.decision.policy_code.replaceAll('_', ' ') : 'Unable to connect';
+  $('#reason').textContent = result ? result.decision.reason : 'Select a scenario to retry.';
+}
+for (const choice of $$('#demo [data-case]')) choice.addEventListener('click', () => inspectScenario(choice));
+inspectScenario($('#demo [data-case]'));
