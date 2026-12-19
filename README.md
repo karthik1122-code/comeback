@@ -17,6 +17,10 @@
 
 Synthetic data only · Razorpay Test Mode · every money action needs human approval
 
+[**Buy the RecoverFlow agent skill on Agensi · $12.99 one-time**](https://agensi.io/skills/recoverflow-failed-payment-triage-in-20-currencies)
+
+The standalone skill reviews failed payments in 20 currencies. It runs locally and recommends a next step for human review without charging customers.
+
 </div>
 
 ---
