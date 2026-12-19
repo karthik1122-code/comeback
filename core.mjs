@@ -3,7 +3,20 @@
  * payment events. This is deliberately deterministic: models may propose a
  * diagnosis, but policy is the final authority for any recovery action.
  */
+const contactLabels = new Set([
+  'insufficient_funds', 'mandate_or_card_issue', 'transient_bank_failure', 'high_intent_abandonment'
+]);
+
 export function diagnose(event) {
+  const diagnosis = classify(event);
+  if (contactLabels.has(diagnosis.label) && event.customer_opted_in !== true) {
+    diagnosis.recommended_action = 'Hold for review without customer contact';
+    diagnosis.evidence.push('no verified customer opt-in');
+  }
+  return diagnosis;
+}
+
+function classify(event) {
   const code = String(event.error_code || '').toLowerCase();
   const description = String(event.error_description || '').toLowerCase();
   const text = `${code} ${description}`;
@@ -12,10 +25,10 @@ export function diagnose(event) {
   if (event.retry_count >= 1) return result('retry_limit_reached', 0.92, 'Hold; retry limit reached', ['retry attempted in prior 24h']);
   // Refund / reversal messages describe money going back to the customer: never a recovery case.
   if (/\b(refund(ed|s)?|reversal|reversed)\b/.test(text) && !/\b(fail(ed|ure)?|declin(ed|e))\b/.test(text)) return result('unknown', 0.42, 'Hold for human review', ['refund or reversal message, not a failed charge']);
-  if (/insuffici?ent\s+(funds?|balance)|\b(low|insufficient)\s+(account\s+)?balance|balance\s+(is\s+)?(too\s+low|kam)|not\s+enough\s+(money|funds?|balance)|exceeds?\s+(the\s+)?(available\s+)?(card\s+)?limit|available\s+limit/.test(text)) return result('insufficient_funds', 0.89, 'Send a single payment-link reminder', ['bank balance failure', 'active customer consent']);
+  if (/insuffici?ent\s+(funds?|balance)|\b(low|insufficient)\s+(account\s+)?balance|balance\s+(is\s+)?(too\s+low|kam)|not\s+enough\s+(money|funds?|balance)|exceeds?\s+(the\s+)?(available\s+)?(card\s+)?limit|available\s+limit/.test(text)) return result('insufficient_funds', 0.89, 'Send a single payment-link reminder', ['bank balance failure']);
   if (/\bmandate\b|\bexpir(ed|y|es)\b|\bre-?authori[sz]e\b|card.*\b(blocked|not valid|invalid)\b|\bblocked\b.*\bcard\b/.test(text)) return result('mandate_or_card_issue', 0.91, 'Ask customer to update payment method', ['mandate or expiry signal']);
-  if (/time[\s-]?out|timed\s+out|network|gateway|technical|not\s+responding|unavailable|did\s+not\s+respond|server.*(down|slow)/.test(text)) return result('transient_bank_failure', 0.94, 'Offer one delayed retry', ['issuer or network timeout', 'no retry in last 24h']);
-  if (event.checkout_open_minutes >= 5 && event.customer_opted_in) return result('high_intent_abandonment', 0.77, 'Send one cart-recovery payment link', ['checkout open ≥ 5 minutes', 'marketing consent']);
+  if (/time[\s-]?out|timed\s+out|network|gateway|technical|not\s+responding|unavailable|did\s+not\s+respond|server.*(down|slow)/.test(text)) return result('transient_bank_failure', 0.94, 'Offer one delayed retry', ['issuer or network timeout']);
+  if (event.checkout_open_minutes >= 5 && event.customer_opted_in === true) return result('high_intent_abandonment', 0.77, 'Send one cart-recovery payment link', ['checkout open ≥ 5 minutes', 'marketing consent']);
   return result('unknown', 0.42, 'Hold for human review', ['insufficient diagnostic evidence']);
 }
 
@@ -23,7 +36,7 @@ export function diagnose(event) {
 export const HIGH_VALUE_PAISE = 50_000_000;
 
 export function policyDecision(event, diagnosis) {
-  if (!event.customer_opted_in && /Send|Ask/.test(diagnosis.recommended_action)) return hold('NO_CONSENT', 'Customer has not consented to contact.');
+  if (event.customer_opted_in !== true && contactLabels.has(diagnosis.label)) return hold('NO_CONSENT', 'No verified opt-in for customer contact.');
   if (event.amount > HIGH_VALUE_PAISE) return hold('HIGH_VALUE_REVIEW', 'High-value action needs an accounts-owner review.');
   if (['possible_duplicate', 'dispute_risk', 'retry_limit_reached', 'unknown'].includes(diagnosis.label)) return hold('EXCEPTION_QUEUE', 'This failure type is never automatically actioned.');
   if (diagnosis.confidence < 0.75) return hold('LOW_CONFIDENCE', 'Diagnosis confidence is below the 75% policy threshold.');
