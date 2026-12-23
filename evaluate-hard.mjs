@@ -26,7 +26,7 @@ const policyWrong = policyChecked.filter(r => r.decision.policy_code !== r.expec
 const misses = rows.filter(r => r.expected !== r.predicted);
 
 const report = {
-  suite: 'RecoverFlow hard diagnosis set v1 (hand-written, adversarial)',
+  suite: 'Comeback hard diagnosis set v1 (hand-written, adversarial)',
   disclaimer: 'Author-written stress set. Not production data and not a live performance claim.',
   cases: rows.length,
   diagnosis_accuracy: +((rows.length - misses.length) / rows.length).toFixed(3),

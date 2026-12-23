@@ -86,10 +86,17 @@ test('test payment links are disabled unless explicitly enabled', async () => {
 test('landing page, dashboard and their assets are served', async () => {
   const home = await fetch(`${base}/`);
   assert.equal(home.status, 200);
-  assert.match(await home.text(), /Recover revenue/);
-  for (const path of ['/app.html', '/landing.css', '/landing.js', '/app.js', '/styles.css']) {
+  assert.match(await home.text(), /<title>Comeback/);
+  for (const path of ['/app.html', '/landing.css', '/landing.js', '/reveal.js', '/motion.js', '/app.js', '/styles.css']) {
     assert.equal((await fetch(`${base}${path}`)).status, 200, path);
   }
+});
+
+test('the public demo returns the message only when the policy allows contact', async () => {
+  const ask = body => fetch(`${base}/api/play/diagnose?language=hinglish`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-ag-csrf': '1' }, body: JSON.stringify(body) }).then(r => r.json());
+  const event = { id: 'x', amount: 1249900, error_description: 'issuer network timeout', customer_opted_in: true, retry_count: 0 };
+  assert.match((await ask(event)).message, /₹12,499 .*complete nahi hua/);
+  assert.equal((await ask({ ...event, customer_opted_in: false })).message, null);
 });
 
 test('metrics reflect what the webhook endpoint actually did', async () => {

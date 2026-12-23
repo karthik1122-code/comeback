@@ -5,7 +5,7 @@ if (me && (me.user && me.authEnabled)) location.replace('/app.html');
 if (me && !me.authEnabled) location.replace('/app.html');
 const setup = !!(me && me.needsSetup);
 if (setup) {
-  $('title').textContent = 'Set up RecoverFlow';
+  $('title').textContent = 'Set up Comeback';
   $('lede').textContent = 'Create the first administrator. They can add approvers and viewers afterwards.';
   $('fn').hidden = false; $('pl').textContent = 'Password (10 characters or more)'; $('password').autocomplete = 'new-password';
   $('ft').hidden = !me.setupTokenRequired; $('go').textContent = 'Create administrator';
