@@ -1,31 +1,12 @@
-<div align="center">
+# <img src="public/favicon.svg" width="28" alt=""> Comeback
 
-# ⚡ RecoverFlow
+Formerly RecoverFlow. The repository and the demo address keep the old name so existing links work.
 
-### Policy-First AI Revenue Recovery & Payment Protection Engine
+[Live demo](https://recoverflow-ten.vercel.app) · [Dashboard](https://recoverflow-ten.vercel.app/app.html) · [Architecture](ARCHITECTURE.md)
 
-[![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
-[![Razorpay](https://img.shields.io/badge/Razorpay-Webhook_Integration-02042B?style=for-the-badge&logo=razorpay&logoColor=0079C1)](https://razorpay.com)
-[![Buildathon](https://img.shields.io/badge/Razorpay_AI-Buildathon_2026-6366F1?style=for-the-badge)](https://github.com/karthik1122-code/recoverflow)
-[![License](https://img.shields.io/badge/License-MIT-purple?style=for-the-badge)](LICENSE)
+Made-up data only, Razorpay Test Mode only, and a person approves every action.
 
-<br />
-
-**A policy-first AI revenue recovery agent built for Razorpay AI Buildathon — Track 03: AI Revenue Recovery.**
-
-### [▶ Live demo — recoverflow-ten.vercel.app](https://recoverflow-ten.vercel.app) · [Dashboard](https://recoverflow-ten.vercel.app/app.html)
-
-Synthetic data only · Razorpay Test Mode · every money action needs human approval
-
-[**Buy the RecoverFlow agent skill on Agensi · $12.99 one-time**](https://agensi.io/skills/recoverflow-failed-payment-triage-in-20-currencies)
-
-The standalone skill reviews failed payments in 20 currencies. It runs locally and recommends a next step for human review without charging customers.
-
-</div>
-
----
-
-RecoverFlow finds revenue at risk, diagnoses the probable cause from payment and customer-intent signals, recommends one bounded recovery action, and preserves an audit trail for every decision.
+Comeback finds revenue at risk, diagnoses the probable cause from payment and customer-intent signals, recommends one bounded recovery action, and preserves an audit trail for every decision.
 
 ## Accounts and roles
 
@@ -43,19 +24,11 @@ Limits: email and password only, with no verification email, password reset, SSO
 
 ## Why this matters
 
-Revenue loss is rarely a single failure: a payment can time out after OTP, a subscription mandate can fail, a B2B invoice can go overdue, or an otherwise high-intent checkout can be abandoned. Generic retries and mass reminders waste customer trust. RecoverFlow chooses the *least intrusive action that is justified by evidence*.
+Revenue loss is rarely a single failure: a payment can time out after OTP, a subscription mandate can fail, a B2B invoice can go overdue, or an otherwise high-intent checkout can be abandoned. Generic retries and mass reminders waste customer trust. Comeback chooses the *least intrusive action that is justified by evidence*.
 
-## Screenshots
+## The site
 
-![Landing page](docs/landing.png)
-
-| Light (default) | Dark |
-|---|---|
-| ![Dashboard light](docs/dashboard-light.png) | ![Dashboard dark](docs/dashboard-dark.png) |
-
-| Decision lab | Mobile |
-|---|---|
-| ![Decision lab](docs/decision-lab.png) | ![Mobile](docs/mobile.png) |
+`/` is the landing page and `/app.html` is the dashboard. The nine lanes, the queue, the message and the stop-rule tester on the landing page all call the real engine through `POST /api/play/diagnose`, which stores nothing and allows 60 requests a minute per address. Page motion uses [Motion](https://motion.dev) (MIT, bundled into `public/motion.js`) and is off when the visitor asks for reduced motion. The nine-lane run, the marble and the coin are 3D models made for this project and rendered in Blender; the marbles roll on a canvas over the picture, and each one stops or returns according to what the engine answered.
 
 ## Demo
 
@@ -101,13 +74,6 @@ In production, the diagnosis stage can use an LLM with structured JSON output pl
 
 Initially, the recovery logic treated any payment failure as a retry candidate. That would have retried a failed mandate repeatedly and may have contacted customers with a suspected duplicate charge. We added a policy engine that blocks retry-limit breaches, low-confidence diagnoses, and duplicate/dispute signals. Held cases now remain visible in the exception queue instead of being silently dropped.
 
-## Buildathon submission checklist
-
-- [ ] Publish this directory as a public GitHub repository.
-- [ ] Add a short screen recording / deployment link to this README.
-- [ ] Record a five-minute pitch: problem → live sweep → approval gate → metrics → architecture → failure recovery.
-- [ ] Replace the synthetic-demo outcome label with a real test-mode integration only if you can validate it end-to-end.
-
 ## Evaluation
 
 `npm run evaluate` runs a fixed 21-record synthetic **held-out scenario** suite covering transient failures, insufficient funds, mandates, duplicates, retry limits, unknown errors, and consent refusal. It reports diagnosis accuracy, policy-assertion accuracy, approval/hold counts, and a clearly labelled conservative recovery simulation. This is regression coverage, **not** a claim of live merchant performance.
@@ -133,10 +99,6 @@ What the first run found: the pattern `fund` matched "Refund processed" and "Fun
 ## Deployment
 
 The repository includes a Render blueprint and a step-by-step [deployment runbook](DEPLOY.md). It deploys the webhook receiver over HTTPS while keeping Test Mode secrets in the host's environment-variable store.
-
-## Buildathon application
-
-Use [SUBMISSION.md](SUBMISSION.md) for the form answers and five-minute demo flow.
 
 ## Project layout
 
@@ -211,6 +173,6 @@ The optional integration server verifies the `X-Razorpay-Signature` HMAC before 
 1. Copy `.env.example` to `.env` and add Test Mode credentials only. The local `.env` file is excluded from Git.
 2. Start the app with `npm run dev`; it loads `.env` automatically when present.
 3. Expose your local server with a public HTTPS tunnel and configure its `/webhooks/razorpay` endpoint in the Razorpay Test Mode Dashboard.
-4. Create a test Payment Link and select a test failure. The signed webhook becomes an evaluated RecoverFlow record.
+4. Create a test Payment Link and select a test failure. The signed webhook becomes an evaluated Comeback record.
 
 Razorpay documents that `payment.failed` webhooks are the correct server-side signal for failed payment automation, distinct from a client callback. Test Mode Payment Links explicitly support choosing a success or failure flow. [Payment webhooks](https://razorpay.com/docs/webhooks/payments/) · [Test-mode Payment Links](https://razorpay.com/docs/payments/payment-links/create/)

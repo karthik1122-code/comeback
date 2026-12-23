@@ -30,7 +30,7 @@ const secure = request => process.env.NODE_ENV === 'production' || request.heade
 const setCookie = (request, token, maxAge) => `rf_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${secure(request) ? '; Secure' : ''}`;
 const authStatus = code => ({ bad_credentials: 401, locked: 429, already_set_up: 409, email_taken: 409, not_found: 404, self_delete: 409, last_admin: 409 }[code] || 400);
 const storeKind = process.env.DATABASE_URL ? 'postgres' : 'memory';
-const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon'};
+const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.ico':'image/x-icon'};
 const securityHeaders = {
   'x-content-type-options':'nosniff',
   'x-frame-options':'DENY',
@@ -85,7 +85,8 @@ const server = createServer(async (request, response) => {
       const event = await readJson(request);
       if (!event || typeof event !== 'object' || Array.isArray(event)) throw new HttpError(400, 'invalid_event');
       const diagnosis = diagnose(event);
-      return reply(response, 200, {diagnosis, decision:policyDecision(event, diagnosis)});
+      const draft = draftRecoveryMessage(event, url.searchParams.get('language') === 'hinglish' ? 'hinglish' : 'en');
+      return reply(response, 200, {diagnosis, decision:policyDecision(event, diagnosis), message:draft.allowed ? draft.message : null});
     }
     if (url.pathname.startsWith('/api/') && !user) return reply(response, 401, {error:'sign_in_required'});
     const need = role => { if (auth.can(user, role)) return false; reply(response, 403, {error:'forbidden', message:`this needs the ${role} role`}); return true; };
@@ -149,7 +150,7 @@ const server = createServer(async (request, response) => {
       if (!String(process.env.RAZORPAY_KEY_ID).startsWith('rzp_test_')) return reply(response, 400, {error:'Only Razorpay TEST mode keys (rzp_test_...) are accepted.'});
       const amount = Math.min(Math.max(Number(body.amount) || 10000, 100), 500000);
       const auth = Buffer.from(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString('base64');
-      const upstream = await fetch('https://api.razorpay.com/v1/payment_links/', {method:'POST', headers:{authorization:`Basic ${auth}`,'content-type':'application/json'}, body:JSON.stringify({amount,currency:'INR',reference_id:`recoverflow_${Date.now()}`,description:'RecoverFlow test-mode recovery link',notes:{recovery_opt_in:'true',source:'recoverflow_demo'}})});
+      const upstream = await fetch('https://api.razorpay.com/v1/payment_links/', {method:'POST', headers:{authorization:`Basic ${auth}`,'content-type':'application/json'}, body:JSON.stringify({amount,currency:'INR',reference_id:`recoverflow_${Date.now()}`,description:'Comeback test-mode recovery link',notes:{recovery_opt_in:'true',source:'recoverflow_demo'}})});
       const data = await upstream.json();
       if (!upstream.ok) return reply(response, upstream.status, {error:'Razorpay rejected test link request', details:data});
       await auditEvent('Test-mode payment link created', `Created link ${data.id}; no real money is involved.`, data.id);
@@ -177,4 +178,4 @@ const server = createServer(async (request, response) => {
   }
 });
 setInterval(() => auth.sweep().catch(() => {}), 600_000).unref();
-server.listen(port, () => console.log(`RecoverFlow ready at http://localhost:${port} (${storeKind}, auth: ${AUTH_ON ? 'accounts' : 'OFF (demo)'})`));
+server.listen(port, () => console.log(`Comeback ready at http://localhost:${port} (${storeKind}, auth: ${AUTH_ON ? 'accounts' : 'OFF (demo)'})`));

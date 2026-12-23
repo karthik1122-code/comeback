@@ -22,7 +22,7 @@ const protectedValue = results.filter(r => r.decision.status === 'held').reduce(
 const simulatedRecovered = Math.round(eligible.reduce((sum, r) => sum + r.amount, 0) * 0.60);
 
 console.log(JSON.stringify({
-  suite:'RecoverFlow synthetic held-out scenario suite v1',
+  suite:'Comeback synthetic held-out scenario suite v1',
   disclaimer:'Scenario regression evaluation only; not a live merchant performance claim.',
   records:results.length,
   diagnosis_accuracy:Number((correct / results.length).toFixed(3)),

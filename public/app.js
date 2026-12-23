@@ -129,7 +129,7 @@ function renderDrivers() {
   const max = ranked[0][1];
   $('topDriver').textContent = ranked[0][0];
   const share = Math.round((ranked[0][1] / cases.reduce((a, c) => a + c.amount, 0)) * 100);
-  $('driverText').textContent = `${ranked[0][0]} accounts for ${share}% of the value at risk in this batch. RecoverFlow only recommends actions the evidence and policy support.`;
+  $('driverText').textContent = `${ranked[0][0]} accounts for ${share}% of the value at risk in this batch. Comeback only recommends actions the evidence and policy support.`;
   $('driverBars').innerHTML = ranked.map(([name, value], i) => `<div class="driver ${i === 0 ? 'top' : ''}" style="animation-delay:${i * 70}ms"><div class="driver-top"><span>${esc(name)}</span><b>${rupees(value)}</b></div><div class="driver-track"><i data-w="${Math.round((value / max) * 100)}"></i></div></div>`).join('');
   requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.driver-track i').forEach((el) => { el.style.width = `${el.dataset.w}%`; })));
   const covered = cases.filter((c) => c.evidence).length;
@@ -249,7 +249,7 @@ function openCaseFile(id) {
     : '';
   $('caseTitle').textContent = `${c.customer} · ${c.id}`;
   $('caseContent').innerHTML = `
-    <div class="case-summary"><div><strong>${esc(c.cause)}</strong><small>AI confidence · ${c.confidence}%</small></div><span class="case-amount">${rupees(c.amount)}</span></div>
+    <div class="case-summary"><div><strong>${esc(c.cause)}</strong><small>Confidence · ${c.confidence}%</small></div><span class="case-amount">${rupees(c.amount)}</span></div>
     <div class="case-grid"><div class="case-field"><span>Recommended action</span><b>${done ? 'Recovered ✓' : esc(c.action)}</b></div><div class="case-field"><span>Policy decision</span><b>${esc(policy)}</b></div></div>
     <div class="case-field"><span>Evidence used</span><ul class="evidence-list">${c.evidence.split(' · ').map((e) => `<li>${esc(e)}</li>`).join('')}</ul></div>
     ${drafting}
@@ -276,7 +276,7 @@ async function draftMessage(c, language) {
     if (!res.ok) { out.innerHTML = `<strong>Blocked by policy.</strong> ${esc(data.reason || 'Draft unavailable')}`; return; }
     out.innerHTML = `${esc(data.message.replace('[PAYMENT_LINK]', '[secure payment link]'))}<small>Draft only. Human approval and an explicit send step are still required.</small>`;
   } catch {
-    out.innerHTML = 'Start RecoverFlow with <code>npm run dev</code> to generate the server-validated message preview.';
+    out.innerHTML = 'Start Comeback with <code>npm run dev</code> to generate the server-validated message preview.';
   }
 }
 
@@ -318,7 +318,7 @@ async function evaluateLab() {
     result.innerHTML = `<span class="verdict ${allowed ? 'ok' : 'hold'}">${allowed ? 'APPROVAL REQUIRED' : 'HELD BY POLICY'} · ${esc(data.decision.policy_code)}</span><br>Diagnosis: <strong>${esc(data.diagnosis.label.replaceAll('_', ' '))}</strong> (${pct}% confidence). ${esc(allowed ? data.diagnosis.recommended_action : data.decision.reason)}<pre>${highlightJson(data)}</pre>`;
     refreshServer();
   } catch {
-    result.innerHTML = '<span class="verdict hold">SERVICE OFFLINE</span><br>Start RecoverFlow with <code>npm run dev</code> to use the live decision service.';
+    result.innerHTML = '<span class="verdict hold">SERVICE OFFLINE</span><br>Start Comeback with <code>npm run dev</code> to use the live decision service.';
   } finally {
     btn.disabled = false;
     btn.querySelector('.btn-label').textContent = 'Evaluate event';
@@ -342,7 +342,7 @@ function simulateBatch() {
   $('rfReviews').textContent = `${rfReviews} cases`;
   $('genericBar').style.width = `${Math.round((genericRecovered / rfRecovered) * 100)}%`;
   $('rfBar').style.width = '100%';
-  $('simInsight').innerHTML = `<strong>Scenario result:</strong> RecoverFlow recovers <strong>${rupees(rfRecovered - genericRecovered)}</strong> more from this ${volume}-event synthetic batch while holding ${protectedCases} unsafe or low-signal cases. Assumptions: ₹${avg.toLocaleString('en-IN')} average at-risk value, ${Math.round(recoverable * 100)}% recoverable events, one action per customer. This is a reproducible demo model, not a live merchant performance claim.`;
+  $('simInsight').innerHTML = `<strong>Scenario result:</strong> Comeback recovers <strong>${rupees(rfRecovered - genericRecovered)}</strong> more from this ${volume}-event synthetic batch while holding ${protectedCases} unsafe or low-signal cases. Assumptions: ₹${avg.toLocaleString('en-IN')} average at-risk value, ${Math.round(recoverable * 100)}% recoverable events, one action per customer. This is a reproducible demo model, not a live merchant performance claim.`;
 }
 
 /* ---------- server state ---------- */
