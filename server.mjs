@@ -28,7 +28,7 @@ const DEMO_USER = { id: 'demo', email: 'demo@local', name: 'Demo', role: 'admin'
 const cookieOf = request => { const m = /(?:^|;\s*)rf_session=([\w-]+)/.exec(request.headers.cookie || ''); return m ? m[1] : ''; };
 const secure = request => process.env.NODE_ENV === 'production' || request.headers['x-forwarded-proto'] === 'https';
 const setCookie = (request, token, maxAge) => `rf_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${secure(request) ? '; Secure' : ''}`;
-const authStatus = code => ({ bad_credentials: 401, locked: 429, already_set_up: 409, email_taken: 409, not_found: 404, self_delete: 409, last_admin: 409 }[code] || 400);
+const authStatus = code => ({ bad_credentials: 401, wrong_password: 403, locked: 429, already_set_up: 409, email_taken: 409, not_found: 404, self_delete: 409, last_admin: 409 }[code] || 400);
 const storeKind = process.env.DATABASE_URL ? 'postgres' : 'memory';
 const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.ico':'image/x-icon'};
 const securityHeaders = {
@@ -89,6 +89,11 @@ const server = createServer(async (request, response) => {
       return reply(response, 200, {diagnosis, decision:policyDecision(event, diagnosis), message:draft.allowed ? draft.message : null});
     }
     if (url.pathname.startsWith('/api/') && !user) return reply(response, 401, {error:'sign_in_required'});
+    if (AUTH_ON && request.method === 'POST' && url.pathname === '/api/auth/password') {
+      const body = await readJson(request);
+      try { await auth.changePassword(user.id, body.current, body.next, token, request.socket.remoteAddress); return reply(response, 200, {ok:true}); }
+      catch (e) { if (e instanceof AuthError) return reply(response, authStatus(e.code), {error:e.code, message:e.message}); throw e; }
+    }
     const need = role => { if (auth.can(user, role)) return false; reply(response, 403, {error:'forbidden', message:`this needs the ${role} role`}); return true; };
     if (url.pathname === '/api/users' || /^\/api\/users\/[\w-]+$/.test(url.pathname)) {
       if (need('admin')) return;
