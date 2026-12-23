@@ -30,7 +30,7 @@
     const host = document.querySelector('.side-bottom'); if (!host) return;
     const chip = mk('div', '', 'userchip'); const who = mk('div'); who.append(mk('b', me.user.name), mk('span', `${me.user.role} · ${me.user.email}`)); chip.append(who);
     const row = mk('div', '', 'row');
-    if (me.user.role === 'admin') { const a = mk('a', 'Team'); a.href = '/team.html'; row.append(a); }
+    if (me.user.role === 'admin') { const a = mk('a', 'Team'); a.href = '#team'; row.append(a); }
     const pw = mk('button', 'Password'); pw.type = 'button'; pw.addEventListener('click', () => passwordDialog()); row.append(pw);
     const out = mk('button', 'Sign out'); out.type = 'button';
     out.addEventListener('click', async () => { await orig('/api/auth/logout', { method: 'POST', headers: { 'x-ag-csrf': '1', 'content-type': 'application/json' }, body: '{}' }); location.replace('/login.html'); });

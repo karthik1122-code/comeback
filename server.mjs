@@ -1,3 +1,4 @@
+import { addSamples, decideCase, listCases } from './cases.mjs';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
@@ -130,6 +131,20 @@ const server = createServer(async (request, response) => {
       const diagnosis = diagnose(event); const decision = policyDecision(event, diagnosis);
       await auditEvent('Manual batch event evaluated', `${diagnosis.label}; ${decision.policy_code}.`, event.id || 'manual');
       return reply(response, 200, {diagnosis, decision});
+    }
+    // Cases: every recorded payment event, with the one decision a person made about it.
+    if (request.method === 'GET' && url.pathname === '/api/cases') { if (need('viewer')) return; return reply(response, 200, {cases: await listCases(store)}); }
+    if (url.pathname === '/api/cases/samples' && (request.method === 'POST' || request.method === 'DELETE')) {
+      if (need('approver')) return;
+      if (request.method === 'DELETE') return reply(response, 200, {removed: await store.clearSamples()});
+      return reply(response, 201, {added: await addSamples(store)});
+    }
+    const chosen = request.method === 'POST' && /^\/api\/cases\/([\w-]{1,80})\/decision$/.exec(url.pathname);
+    if (chosen) {
+      if (need('approver')) return;
+      const {decision, note} = await readJson(request);
+      const outcome = await decideCase(store, {id: chosen[1], decision, note, by: user.email});
+      return reply(response, outcome.status, outcome.body);
     }
     if (request.method === 'POST' && url.pathname === '/api/draft-message') {
       if (need('approver')) return;
