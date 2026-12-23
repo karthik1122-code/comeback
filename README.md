@@ -10,7 +10,7 @@ Comeback finds revenue at risk, diagnoses the probable cause from payment and cu
 
 ## Accounts and roles
 
-Sign-in is on by default. The first visit to `/login.html` shows a setup screen that creates the administrator; set `SETUP_TOKEN` before deploying so a stranger who finds the URL first cannot claim that account. Administrators add people at `/team.html`.
+Sign-in is on by default. The first visit to `/login.html` shows a setup screen that creates the administrator; set `SETUP_TOKEN` before deploying so a stranger who finds the URL first cannot claim that account. Administrators add people under **Team** in the dashboard. Anyone can change their own password, which signs out their other devices.
 
 | Role | Can do |
 |---|---|
@@ -32,7 +32,7 @@ Revenue loss is rarely a single failure: a payment can time out after OTP, a sub
 
 ## Demo
 
-Run the local app, then press **Run recovery sweep**. Review any intervention and approve it to see the recovered-value metric and immutable decision trail update.
+Run the local app and press **Add sample payments**. Seven invented payments go through the real diagnosis and policy: four wait for you and three stay on hold. Approve one, refresh, and it is still decided, with your email in the log.
 
 No network, credentials, or real payment data are used. The app ships with deliberately synthetic payment records.
 
@@ -120,7 +120,7 @@ Amounts are always integers in **paise**.
 
 Two pages: a motion-rich landing page at `/` (kinetic headline, live engine stream that calls the real `/api/diagnose`, scroll reveals, tilt/magnetic interactions, reduced-motion aware) and the dashboard at `/app.html`.
 
-Light-first dashboard with a dark theme toggle, animated recovery sweep, approval gate, live webhook feed and audit-chain verification, a Decision lab that posts editable events to `/api/diagnose`, and a batch simulator. Sweep classifications and the live feed come from the real engine/API; the batch simulator uses clearly labelled illustrative constants. Shortcuts: `R` run sweep, `T` toggle theme.
+The dashboard has four pages. **Queue** lists each failed payment with the reason in plain words and one step to approve or leave. **Events** shows what the webhook received. **Try one** posts an event to `/api/diagnose`. **Log** shows the audit chain and checks it. A decision is stored on the server once: with Postgres the primary key makes sure two people pressing at the same moment cannot both win.
 
 ## Reliability
 

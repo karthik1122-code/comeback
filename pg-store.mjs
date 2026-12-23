@@ -12,6 +12,10 @@ CREATE TABLE IF NOT EXISTS events (
 CREATE TABLE IF NOT EXISTS audit (
   seq    bigserial PRIMARY KEY,
   record jsonb NOT NULL
+);
+CREATE TABLE IF NOT EXISTS decisions (
+  case_id text PRIMARY KEY,
+  data    jsonb NOT NULL
 );`;
 
 // Appends to the hash chain must be serialised, otherwise two writers could both link to the same head.
@@ -64,6 +68,25 @@ export async function createPostgresStore({ connectionString, pool: existingPool
         client.release();
       }
     },
+    /** The primary key allows one decision per case, so two people pressing Approve at once cannot both win. */
+    async decide(id, decision, entry) {
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const won = await client.query('INSERT INTO decisions (case_id, data) VALUES ($1, $2) ON CONFLICT DO NOTHING', [id, decision]);
+        if (won.rowCount === 0) { await client.query('ROLLBACK'); return null; }
+        await appendAuditRow(client, { ...entry, payment_id: id });
+        await client.query('COMMIT');
+        return decision;
+      } catch (error) {
+        try { await client.query('ROLLBACK'); } catch { /* connection already gone */ }
+        throw error;
+      } finally { client.release(); }
+    },
+    async clearSamples() {
+      await pool.query("DELETE FROM decisions WHERE case_id IN (SELECT data->>'id' FROM events WHERE data->>'sample' = 'true')");
+      return (await pool.query("DELETE FROM events WHERE data->>'sample' = 'true'")).rowCount;
+    },
     async addAudit(title, detail, payment_id) {
       const client = await pool.connect();
       try {
@@ -80,13 +103,14 @@ export async function createPostgresStore({ connectionString, pool: existingPool
     },
     /** Newest-first. `anchor` is the hash of the record just beyond the window, so the window still verifies. */
     async snapshot() {
-      const [events, audit] = await Promise.all([
+      const [events, audit, decided] = await Promise.all([
         pool.query('SELECT data FROM events ORDER BY seq DESC LIMIT $1', [maxRecords]),
         pool.query('SELECT record FROM audit ORDER BY seq DESC LIMIT $1', [maxRecords + 1]),
+        pool.query('SELECT case_id, data FROM decisions'),
       ]);
       const rows = audit.rows.map(r => r.record);
       const anchor = rows.length > maxRecords ? rows[maxRecords].integrity_hash : 'GENESIS';
-      return { events: events.rows.map(r => r.data), audit: rows.slice(0, maxRecords), anchor };
+      return { events: events.rows.map(r => r.data), audit: rows.slice(0, maxRecords), anchor, decisions: Object.fromEntries(decided.rows.map(r => [r.case_id, r.data])) };
     },
     async close() { await pool.end(); },
     _pool: pool,

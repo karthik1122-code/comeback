@@ -9,7 +9,7 @@
 ## 0:35–2:00 — Demonstrate the working product
 
 1. Open the dashboard and point at **Revenue at risk**.
-2. Press **Run recovery sweep**.
+2. Press **Add sample payments**, then approve one.
 3. Say: “This batch has multiple failure types. The agent found six actionable or exceptional cases, rather than treating them as one queue.”
 4. Show the priority queue and the top loss driver.
 5. Open Mira Patel’s payment. Explain the visible evidence: issuer timeout, previous successful UPI payments, and still-active customer intent.

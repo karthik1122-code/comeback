@@ -1,5 +1,5 @@
 /* Comeback landing. White page, one quiet sans, hairlines, and one bright object: the nine-lane run. */
-:root{--ink:#0a1230;--mute:#5a6482;--line:#e4e8f1;--panel:#f6f8fb;--blue:#2347f5;--coral:#ff5a2b;--ok:#e6ecff;--warn:#fff0e2;--warn-ink:#94380a;--r:16px;--sans:Geist,system-ui,sans-serif}
+:root{--ink:#0a1230;--mute:#5a6482;--line:#e4e8f1;--panel:#f6f8fb;--blue:#2347f5;--coral:#6d3dff;--ok:#e6ecff;--warn:#fff0e2;--warn-ink:#94380a;--r:16px;--sans:Geist,system-ui,sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px;-webkit-text-size-adjust:100%}body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
 h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}img,canvas{display:block}a{color:inherit}button,select,input{font:inherit;color:inherit}button{cursor:pointer}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.w{display:inline-block;will-change:transform}
 h1,h2,h3{font-weight:500;text-wrap:balance}h1 span:not(.w),.hd span:not(.w),h3 span:not(.w){color:var(--mute)}
