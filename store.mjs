@@ -24,6 +24,8 @@ export function createMemoryStore({ maxRecords = 500 } = {}) {
     async commitWebhook(key, build) {
       if (claimed.has(key)) return { duplicate: true };
       claimed.add(key);
+      // Memory is for trying things out; keep the latest keys rather than every key ever seen.
+      if (claimed.size > 50_000) claimed.delete(claimed.values().next().value);
       let staged;
       try {
         staged = await build();

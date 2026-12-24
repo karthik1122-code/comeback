@@ -11,6 +11,7 @@ import { createPostgresStore } from './pg-store.mjs';
 import { draftRecoveryMessage } from './messages.mjs';
 import { createMetrics } from './metrics.mjs';
 import { createAuth, createMemoryAuthStore, createPostgresAuthStore, AuthError } from './auth.mjs';
+import { addressOf, clientIp, closeWell, createLimiter, createShared, databaseDown } from './steady.mjs';
 
 const port = Number(process.env.PORT || 4173);
 const publicRoot = new URL('./public/', import.meta.url).pathname;
@@ -36,6 +37,7 @@ const securityHeaders = {
   'x-content-type-options':'nosniff',
   'x-frame-options':'DENY',
   'referrer-policy':'no-referrer',
+  'strict-transport-security':'max-age=31536000',
   'permissions-policy':'camera=(), microphone=(), geolocation=()',
   'content-security-policy':"default-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src https://fonts.gstatic.com; script-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'",
 };
@@ -50,16 +52,26 @@ const readBody = request => new Promise((resolve, reject) => {
 });
 const readJson = async request => {
   const raw = await readBody(request);
-  try { return JSON.parse(raw.toString('utf8') || '{}'); } catch { throw new HttpError(400, 'invalid_json'); }
+  let value; try { value = JSON.parse(raw.toString('utf8') || '{}'); } catch { throw new HttpError(400, 'invalid_json'); }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new HttpError(400, 'invalid_json');
+  return value;
 };
 const reply = (response, status, body, extra = {}) => { response.writeHead(status, {'content-type':'application/json; charset=utf-8','cache-control':'no-store',...securityHeaders,...extra}); response.end(JSON.stringify(body)); };
-const playHits = new Map();
+const playLimited = createLimiter(60), apiLimited = createLimiter(Number(process.env.API_RATE_LIMIT || 300));
+// The queue, the log and the numbers are the same for everyone who may see them, so people looking within one second share an answer.
+const shared = createShared(1000);
+const cases = () => shared.get('cases', () => listCases(store));
+const log = () => shared.get('log', async () => { const {events, audit, anchor} = await store.snapshot(); return {events, audit, integrity:verifyAuditChain(audit, anchor)}; });
 const auditEvent =(title, detail, paymentId) => store.addAudit(title, detail, paymentId);
 
 const server = createServer(async (request, response) => {
-  const url = new URL(request.url, `http://${request.headers.host}`);
+  const url = addressOf(request);
   try {
     const mutating = request.method !== 'GET' && request.method !== 'HEAD';
+    // Whoever changes something must see it on their very next read, so the shared answers go before the reply does.
+    if (mutating) { const head = response.writeHead; response.writeHead = (...a) => { shared.clear(); return head.apply(response, a); }; }
+    // Razorpay's webhooks are signed and never limited here: dropping one would lose a payment event.
+    if (url.pathname.startsWith('/api/') && apiLimited(clientIp(request))) return reply(response, 429, {error:'rate_limited', message:'That was a lot at once. Wait a minute.'}, {'retry-after':'60'});
     if (url.pathname.startsWith('/api/') && mutating && !request.headers['x-ag-csrf']) return reply(response, 403, {error:'csrf_header_required'});
     const token = cookieOf(request);
     const user = AUTH_ON ? await auth.userFromToken(token) : DEMO_USER;
@@ -67,22 +79,18 @@ const server = createServer(async (request, response) => {
     if (AUTH_ON && request.method === 'POST' && url.pathname === '/api/auth/setup') {
       const body = await readJson(request);
       if (SETUP_TOKEN && body.setupToken !== SETUP_TOKEN) return reply(response, 403, {error:'invalid_setup_token', message:'the setup token is wrong'});
-      try { await auth.setup(body); const s = await auth.login(body.email, body.password, request.socket.remoteAddress); return reply(response, 201, {user:s.user}, {'set-cookie':setCookie(request, s.token, s.maxAge)}); }
+      try { await auth.setup(body); const s = await auth.login(body.email, body.password, clientIp(request)); return reply(response, 201, {user:s.user}, {'set-cookie':setCookie(request, s.token, s.maxAge)}); }
       catch (e) { if (e instanceof AuthError) return reply(response, authStatus(e.code), {error:e.code, message:e.message}); throw e; }
     }
     if (AUTH_ON && request.method === 'POST' && url.pathname === '/api/auth/login') {
       const body = await readJson(request);
-      try { const s = await auth.login(body.email, body.password, request.socket.remoteAddress); return reply(response, 200, {user:s.user}, {'set-cookie':setCookie(request, s.token, s.maxAge)}); }
+      try { const s = await auth.login(body.email, body.password, clientIp(request)); return reply(response, 200, {user:s.user}, {'set-cookie':setCookie(request, s.token, s.maxAge)}); }
       catch (e) { if (e instanceof AuthError) return reply(response, authStatus(e.code), {error:e.code, message:e.message}); throw e; }
     }
     if (AUTH_ON && request.method === 'POST' && url.pathname === '/api/auth/logout') { await auth.logout(token); return reply(response, 200, {ok:true}, {'set-cookie':setCookie(request, '', 0)}); }
     // Public, stateless demo for the landing page: no audit write, no stored data, rate limited per address.
     if (request.method === 'POST' && url.pathname === '/api/play/diagnose') {
-      const ip = request.socket.remoteAddress || '?', now = Date.now();
-      const hits = (playHits.get(ip) || []).filter(t => now - t < 60000);
-      if (hits.length >= 60) return reply(response, 429, {error:'rate_limited'});
-      hits.push(now); playHits.set(ip, hits);
-      if (playHits.size > 5000) playHits.clear();
+      if (playLimited(clientIp(request))) return reply(response, 429, {error:'rate_limited'});
       const event = await readJson(request);
       if (!event || typeof event !== 'object' || Array.isArray(event)) throw new HttpError(400, 'invalid_event');
       const diagnosis = diagnose(event);
@@ -92,7 +100,7 @@ const server = createServer(async (request, response) => {
     if (url.pathname.startsWith('/api/') && !user) return reply(response, 401, {error:'sign_in_required'});
     if (AUTH_ON && request.method === 'POST' && url.pathname === '/api/auth/password') {
       const body = await readJson(request);
-      try { await auth.changePassword(user.id, body.current, body.next, token, request.socket.remoteAddress); return reply(response, 200, {ok:true}); }
+      try { await auth.changePassword(user.id, body.current, body.next, token, clientIp(request)); return reply(response, 200, {ok:true}); }
       catch (e) { if (e instanceof AuthError) return reply(response, authStatus(e.code), {error:e.code, message:e.message}); throw e; }
     }
     const need = role => { if (auth.can(user, role)) return false; reply(response, 403, {error:'forbidden', message:`this needs the ${role} role`}); return true; };
@@ -133,7 +141,7 @@ const server = createServer(async (request, response) => {
       return reply(response, 200, {diagnosis, decision});
     }
     // Cases: every recorded payment event, with the one decision a person made about it.
-    if (request.method === 'GET' && url.pathname === '/api/cases') { if (need('viewer')) return; return reply(response, 200, {cases: await listCases(store)}); }
+    if (request.method === 'GET' && url.pathname === '/api/cases') { if (need('viewer')) return; return reply(response, 200, {cases: await cases()}); }
     if (url.pathname === '/api/cases/samples' && (request.method === 'POST' || request.method === 'DELETE')) {
       if (need('approver')) return;
       if (request.method === 'DELETE') return reply(response, 200, {removed: await store.clearSamples()});
@@ -156,12 +164,12 @@ const server = createServer(async (request, response) => {
     }
     if (request.method === 'GET' && url.pathname === '/api/metrics') {
       if (need('viewer')) return;
-      const {events} = await store.snapshot();
+      const {events} = await log();
       const by_diagnosis = {}; const by_decision = {};
       for (const e of events) { const d = e.diagnosis?.label || 'unknown'; by_diagnosis[d] = (by_diagnosis[d] || 0) + 1; const p = e.decision?.policy_code || 'unknown'; by_decision[p] = (by_decision[p] || 0) + 1; }
       return reply(response, 200, {store: storeKind, ...metrics.snapshot(), recorded_events: events.length, by_diagnosis, by_decision});
     }
-    if (request.method === 'GET' && url.pathname === '/api/audit') { if (need('viewer')) return; const {events, audit, anchor} = await store.snapshot(); return reply(response, 200, {events, audit, integrity:verifyAuditChain(audit, anchor)}); }
+    if (request.method === 'GET' && url.pathname === '/api/audit') { if (need('viewer')) return; return reply(response, 200, await log()); }
     if (request.method === 'POST' && url.pathname === '/api/create-test-payment-link') {
       if (need('admin')) return;
       if (!ENABLE_TEST_LINKS) return reply(response, 403, {error:'Test payment links are disabled. Set ENABLE_TEST_LINKS=true on a private deployment.'});
@@ -192,10 +200,13 @@ const server = createServer(async (request, response) => {
     reply(response, 404, {error:'not found'});
   } catch (error) {
     if (error instanceof HttpError) return reply(response, error.status, {error:error.code});
+    if (databaseDown(error) && !response.headersSent) { console.error('database unavailable:', error.message); return reply(response, 503, {error:'try_again', message:'The database is not answering. Try again in a moment.'}, {'retry-after':'5'}); }
     console.error(error);
     if (url.pathname === '/webhooks/razorpay') metrics.record('errors');
-    reply(response, 500, {error:'internal_error'});
+    if (!response.headersSent) reply(response, 500, {error:'internal_error'}); else response.end();
   }
 });
 setInterval(() => auth.sweep().catch(() => {}), 600_000).unref();
+server.requestTimeout = 30_000; server.headersTimeout = 15_000;
+closeWell(server, () => store.close?.());
 server.listen(port, () => console.log(`Comeback ready at http://localhost:${port} (${storeKind}, auth: ${AUTH_ON ? 'accounts' : 'OFF (demo)'})`));
