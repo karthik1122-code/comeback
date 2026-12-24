@@ -1,3 +1,5 @@
+/* An element marked hidden stays hidden, whatever its class says about layout. */
+[hidden]{display:none!important}
 .authpage{min-height:100vh;display:grid;place-items:center;padding:24px}
 .authwrap{width:min(420px,100%);display:grid;gap:22px;justify-items:center}
 .authcard{width:100%;background:var(--panel);border:1px solid var(--line-2);border-radius:22px;padding:30px;box-shadow:var(--shadow)}
@@ -8,7 +10,7 @@
 .f input:focus,.f select:focus{outline:2px solid var(--lime);outline-offset:1px}
 .err{min-height:20px;margin:0 0 10px;color:#c0362f;font-size:13.5px}
 .authcard .btn{width:100%;justify-content:center}
-.foot{margin:0;font-size:13px;color:var(--muted)}.foot a{color:inherit}
+.foot{margin:0;font-size:13px;color:var(--muted)}.foot a{margin:0 9px;color:inherit}
 .userchip{display:grid;gap:8px;padding:12px;border:1px solid var(--line-2);border-radius:12px;font-size:14px;margin-bottom:12px}
 .userchip b{display:block;font-size:13.5px}.userchip span{color:var(--muted)}
 .userchip .row{display:flex;gap:8px}.userchip button,.userchip a{flex:1;text-align:center;padding:7px 8px;border:1px solid var(--line-2);border-radius:9px;background:var(--panel);color:var(--text);font:600 14px Geist,sans-serif;text-decoration:none;cursor:pointer}
