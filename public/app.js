@@ -116,6 +116,7 @@ async function route() {
   view = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'queue'; document.querySelectorAll('#nav a').forEach(a => { if (a.hash === `#${view}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.title = `${{ queue: 'Queue', events: 'Events', try: 'Try one', log: 'Log', team: 'Team' }[view]} | Comeback`; scrollTo(0, 0);
   try { if (view === 'queue') { ({ cases } = await api('/api/cases')); stamp = JSON.stringify(cases.map(c => [c.id, c.state])); drawQueue(true); } else await VIEWS[view](); } catch (e) { show(el('p', { class: 'none' }, e.message)); }
+  const page = $('view'); page.querySelectorAll('.log li,.nums li,.folk li').forEach((n, i) => n.style.setProperty('--i', Math.min(i, 14))); page.classList.remove('enter'); void page.offsetWidth; page.classList.add('enter'); setTimeout(() => page.classList.remove('enter'), 1200);
 }
 $('themeToggle').addEventListener('click', () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('rf-theme', t); } catch { /* storage blocked */ } });
 addEventListener('hashchange', route);

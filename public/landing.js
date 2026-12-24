@@ -33,7 +33,7 @@ const lanes = (() => {
   const c = $('run').querySelector('canvas'), g = c.getContext('2d'); let W = 0, k = 1, balls = [], on = false, going = false, prev = 0;
   const put = (i, d) => { const [x, y] = at(i, d), s = R * 3 * k; g.drawImage(ball, x * k - s / 2, y * k - s / 2, s, s); };
   const paint = () => { g.clearRect(0, 0, W, W); if (ball.naturalWidth) balls.forEach(b => put(b.i, b.d)); };
-  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = c.clientWidth; k = W / U; c.width = W * d; c.height = c.clientHeight * d; g.setTransform(d, 0, 0, d, 0, 0); paint(); };
+  const size = () => { const d = Math.min((devicePixelRatio || 1) * (c.currentCSSZoom || 1), 2); W = c.clientWidth; k = W / U; c.width = W * d; c.height = c.clientHeight * d; g.setTransform(d, 0, 0, d, 0, 0); paint(); };
   const step = t => { if (!on || document.hidden) { going = false; return; } const dt = Math.min(.04, (t - prev) / 1000); prev = t;
     balls = balls.filter(b => { if (b.rest) return true; b.d += b.v * dt; if (b.stop && b.d >= b.stop) { b.d = b.stop; b.v *= -.28; if (Math.abs(b.v) < .5) b.rest = true; } else if (b.stop) b.v += 13 * dt; return b.d < 22 + Math.PI * LANE(b.i); });
     paint(); if (balls.some(b => !b.rest)) requestAnimationFrame(step); else going = false; };
@@ -101,7 +101,7 @@ $('replay').onclick = run; run();
   const dot = (x, y, r) => { if (ball.naturalWidth) g.drawImage(ball, x - r * 1.5, y - r * 1.5, r * 3, r * 3); };
   const text = left => { const v = Math.max(1, left); if (v === count) return; count = v; $('rep-n').textContent = String(v); $('rep-t').textContent = v === 1 ? 'record kept' : 'copies arriving'; };
   const last = () => { g.clearRect(0, 0, W, H); dot(W / 2, H * .54, 92); text(1); };
-  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = c.clientWidth; H = c.clientHeight; c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); seed(); if (still) ball.decode().then(last, last); };
+  const size = () => { const d = Math.min((devicePixelRatio || 1) * (c.currentCSSZoom || 1), 2); W = c.clientWidth; H = c.clientHeight; c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); seed(); if (still) ball.decode().then(last, last); };
   function step(t) {
     if (!on || document.hidden) { going = false; return; } if (!t0) t0 = t; const s = (t - t0) / 1000, k = Math.max(0, (s - 1.6) / 2); if (s > 7.5) { t0 = t; seed(); }
     g.clearRect(0, 0, W, H); const cx = W / 2, cy = H * .54; let left = 0; const inn = Math.min(1, s / .5);
