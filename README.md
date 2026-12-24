@@ -20,7 +20,7 @@ Sign-in is on by default. The first visit to `/login.html` shows a setup screen 
 
 `POST /webhooks/razorpay` never needs a session; it is protected by the Razorpay signature. Passwords use scrypt, sessions are random tokens stored only as SHA-256 hashes, cookies are `HttpOnly; SameSite=Strict`, writes under `/api` need a custom `x-ag-csrf` header, and repeated failed logins lock that email and address for 15 minutes. `AUTH=off` serves the synthetic demo with no sign-in (used for the public showcase); never use it with real data.
 
-Limits: email and password only, with no verification email, password reset, SSO or two-factor yet; login throttling is in memory and resets on restart.
+Limits: email and password only, with no verification email, SSO or two-factor yet. When someone forgets their password, an administrator makes a one-time link under **Team** and sends it on; if the only administrator is locked out, `DATABASE_URL="..." npm run reset-link -- you@example.com` prints one; login throttling is in memory and resets on restart.
 
 ## Why this matters
 

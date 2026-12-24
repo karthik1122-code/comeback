@@ -86,12 +86,21 @@ async function drawLog() {
 }
 
 /* ---------- team, for administrators ---------- */
+/** Makes a one-time link and shows it under that person, ready to send to them. */
+async function resetLink(u, btn) {
+  btn.disabled = true;
+  try {
+    const { token, minutes } = await api(`/api/users/${u.id}/reset`, { method: 'POST' }), link = `${location.origin}/login.html#reset=${token}`, li = btn.closest('li'); document.querySelectorAll('.sendit').forEach(x => x.remove());
+    const box = el('input', { readonly: true, value: link, 'aria-label': `Reset link for ${u.email}`, onfocus: e => e.target.select() });
+    li.after(el('li', { class: 'sendit' }, el('p', {}, `Send this to ${u.name}. It works once, for ${minutes} minutes.`), el('div', {}, box, el('button', { class: 'go', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(link); toast('Link copied'); } catch { box.focus(); toast('Copying is blocked here. Select the link and copy it.', true); } } }, 'Copy'))));
+  } catch (x) { toast(x.message, true); } finally { btn.disabled = false; }
+}
 async function drawTeam() {
   if (me?.authEnabled && me.user?.role !== 'admin') return show(el('p', { class: 'none' }, 'Only an administrator can manage the team.'));
   const users = await api('/api/users'), err = el('p', { class: 'err', role: 'alert' }), f = (id, label, type) => el('div', { class: 'f' }, el('label', { for: id }, label), el('input', { id, type, autocomplete: 'off' }));
   const form = el('form', { novalidate: true }, el('h2', {}, 'Add a person'), f('n', 'Name', 'text'), f('e', 'Email', 'email'), f('p', 'First password, 10 characters or more', 'password'), el('div', { class: 'f' }, el('label', { for: 'r' }, 'They can'), el('select', { id: 'r' }, el('option', { value: 'approver' }, 'look and decide'), el('option', { value: 'viewer' }, 'only look'), el('option', { value: 'admin' }, 'decide and manage people'))), err, el('button', { class: 'go', type: 'submit' }, 'Add them'));
   form.addEventListener('submit', async ev => { ev.preventDefault(); err.textContent = ''; try { await api('/api/users', { method: 'POST', body: { name: $('n').value, email: $('e').value, password: $('p').value, role: $('r').value } }); toast('Added. They can change the password after signing in.'); await drawTeam(); } catch (x) { err.textContent = x.message; } });
-  show(el('h1', { class: 'ttl' }, 'Team'), el('p', { class: 'sub' }, 'Every decision in the log carries the email of the person who made it.'), el('div', { class: 'cols people' }, el('ul', { class: 'folk', id: 'rows' }, users.map(u => { const mine = u.id === me?.user?.id; let sure = false; return el('li', {}, el('span', { class: 'face' }, u.name.trim().slice(0, 1).toUpperCase()), el('div', {}, el('b', {}, u.name), el('small', {}, u.email)), el('span', { class: 'tagx' }, u.role), mine ? el('span', { class: 'you' }, 'You') : el('button', { class: 'thin', type: 'button', onclick: async e => { if (!sure) { sure = true; e.currentTarget.textContent = 'Remove for good?'; return; } try { await api(`/api/users/${u.id}`, { method: 'DELETE' }); toast(`${u.name} is signed out and removed`); await drawTeam(); } catch (x) { toast(x.message, true); } } }, 'Remove')); })), form));
+  show(el('h1', { class: 'ttl' }, 'Team'), el('p', { class: 'sub' }, 'Every decision in the log carries the email of the person who made it.'), el('div', { class: 'cols people' }, el('ul', { class: 'folk', id: 'rows' }, users.map(u => { const mine = u.id === me?.user?.id; let sure = false; return el('li', {}, el('span', { class: 'face' }, u.name.trim().slice(0, 1).toUpperCase()), el('div', {}, el('b', {}, u.name), el('small', {}, u.email)), el('span', { class: 'tagx' }, u.role), mine ? el('span', { class: 'you' }, 'You') : el('button', { class: 'thin', type: 'button', onclick: e => resetLink(u, e.currentTarget) }, 'Reset link'), mine ? null : el('button', { class: 'thin', type: 'button', onclick: async e => { if (!sure) { sure = true; e.currentTarget.textContent = 'Remove for good?'; return; } try { await api(`/api/users/${u.id}`, { method: 'DELETE' }); toast(`${u.name} is signed out and removed`); await drawTeam(); } catch (x) { toast(x.message, true); } } }, 'Remove')); })), form));
 }
 
 /* ---------- routing: redraw only when something changed, so an open row or a typed note is never lost ---------- */
