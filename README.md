@@ -145,6 +145,17 @@ Set `DATABASE_URL` and the server uses Postgres; leave it unset and it runs in m
 - `GET /api/audit` returns the latest 500 records plus an anchor hash, so the window still verifies.
 - Tests in `pg-store.test.mjs` run against a real database when `TEST_DATABASE_URL` is set (skipped otherwise): 200 concurrent duplicates, rollback and retry, a duplicate racing a failing attempt, restart persistence, and tamper detection on a window.
 
+### Staying up
+
+`steady.mjs` holds these parts, and `steady.test.mjs` checks each one.
+
+- A request to `//` used to stop the whole server, and so did a database restart. Neither can now: odd requests get a normal error, and lost connections are replaced. While the database is away the answer is `503` with `retry-after`, so Razorpay sends the webhook again.
+- Creating the first administrator runs one at a time, even across servers. Twelve simultaneous setups produce one administrator.
+- The API is limited to 300 requests a minute per address. Signed webhooks are never limited, because dropping one would lose a payment.
+- On `SIGTERM` the server finishes the requests in progress before it leaves.
+
+Measured on 24 December 2026 on a busy two-core machine, with Postgres on the same machine, 500 cases stored and 50 connections for 4 seconds: `/api/cases` went from 313 to 918 requests a second (158 ms to 51 ms typical) and `/api/audit` from 274 to 987 (174 ms to 49 ms). One machine and one run, not a promise about your host.
+
 ## Security notes
 
 - Only `public/` is served; source files, `.env` and the audit file are never reachable.

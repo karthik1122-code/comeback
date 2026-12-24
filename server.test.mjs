@@ -147,3 +147,10 @@ test('public play endpoint diagnoses without writing to the audit log', async ()
   const after = await (await fetch(`${base}/api/audit`)).json();
   assert.equal(JSON.stringify(after), JSON.stringify(before));
 });
+
+test('the sign-in page keeps the first-administrator fields hidden until they are needed', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('./public/auth.css', import.meta.url), 'utf8'), html = await readFile(new URL('./public/login.html', import.meta.url), 'utf8');
+  assert.match(css, /\[hidden\]\s*\{\s*display:\s*none\s*!important/);
+  for (const id of ['fn', 'ft']) assert.match(html, new RegExp(`id="${id}" hidden`));
+});

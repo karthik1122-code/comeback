@@ -5,10 +5,13 @@ services:
     plan: free
     buildCommand: npm ci && npm test
     startCommand: npm start
-    healthCheckPath: /
+    healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
         value: 22
+      # Render sits behind a proxy, so the visitor's address arrives in X-Forwarded-For. Sign-in limits need it.
+      - key: TRUST_PROXY
+        value: '1'
       - key: DATABASE_URL
         sync: false
       - key: RAZORPAY_KEY_ID

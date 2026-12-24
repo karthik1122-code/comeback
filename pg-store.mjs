@@ -1,4 +1,5 @@
 import { appendAudit } from './audit.mjs';
+import { openPool } from './steady.mjs';
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS webhook_keys (
@@ -33,11 +34,7 @@ const AUDIT_LOCK = 727001;
  *   3. COMMIT. If anything throws, ROLLBACK releases the key and records nothing.
  */
 export async function createPostgresStore({ connectionString, pool: existingPool, maxRecords = 500 } = {}) {
-  let pool = existingPool;
-  if (!pool) {
-    const { default: pg } = await import('pg');
-    pool = new pg.Pool({ connectionString, max: 10 });
-  }
+  const pool = existingPool ?? await openPool(connectionString);
   await pool.query(SCHEMA);
 
   async function appendAuditRow(client, input) {
@@ -103,11 +100,11 @@ export async function createPostgresStore({ connectionString, pool: existingPool
     },
     /** Newest-first. `anchor` is the hash of the record just beyond the window, so the window still verifies. */
     async snapshot() {
-      const [events, audit, decided] = await Promise.all([
+      const [events, audit] = await Promise.all([
         pool.query('SELECT data FROM events ORDER BY seq DESC LIMIT $1', [maxRecords]),
         pool.query('SELECT record FROM audit ORDER BY seq DESC LIMIT $1', [maxRecords + 1]),
-        pool.query('SELECT case_id, data FROM decisions'),
       ]);
+      const decided = await pool.query('SELECT case_id, data FROM decisions WHERE case_id = ANY($1)', [events.rows.map(r => r.data.id).filter(Boolean)]);
       const rows = audit.rows.map(r => r.record);
       const anchor = rows.length > maxRecords ? rows[maxRecords].integrity_hash : 'GENESIS';
       return { events: events.rows.map(r => r.data), audit: rows.slice(0, maxRecords), anchor, decisions: Object.fromEntries(decided.rows.map(r => [r.case_id, r.data])) };
