@@ -10,7 +10,7 @@
 .f input:focus,.f select:focus{outline:2px solid var(--lime);outline-offset:1px}
 .err{min-height:20px;margin:0 0 10px;color:#c0362f;font-size:13.5px}
 .authcard .btn{width:100%;justify-content:center}
-.foot{margin:0;font-size:13px;color:var(--muted)}.foot a{margin:0 9px;color:inherit}
+.hint{margin:16px 0 0;font-size:14.5px;color:var(--muted)}.foot{margin:0;font-size:13px;color:var(--muted)}.foot a{margin:0 9px;color:inherit}
 .userchip{display:grid;gap:8px;padding:12px;border:1px solid var(--line-2);border-radius:12px;font-size:14px;margin-bottom:12px}
 .userchip b{display:block;font-size:13.5px}.userchip span{color:var(--muted)}
 .userchip .row{display:flex;gap:8px}.userchip button,.userchip a{flex:1;text-align:center;padding:7px 8px;border:1px solid var(--line-2);border-radius:9px;background:var(--panel);color:var(--text);font:600 14px Geist,sans-serif;text-decoration:none;cursor:pointer}

@@ -30,7 +30,7 @@ const DEMO_USER = { id: 'demo', email: 'demo@local', name: 'Demo', role: 'admin'
 const cookieOf = request => { const m = /(?:^|;\s*)rf_session=([\w-]+)/.exec(request.headers.cookie || ''); return m ? m[1] : ''; };
 const secure = request => process.env.NODE_ENV === 'production' || request.headers['x-forwarded-proto'] === 'https';
 const setCookie = (request, token, maxAge) => `rf_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${secure(request) ? '; Secure' : ''}`;
-const authStatus = code => ({ bad_credentials: 401, wrong_password: 403, locked: 429, already_set_up: 409, email_taken: 409, not_found: 404, self_delete: 409, last_admin: 409 }[code] || 400);
+const authStatus = code => ({ bad_credentials: 401, wrong_password: 403, locked: 429, already_set_up: 409, email_taken: 409, not_found: 404, self_delete: 409, last_admin: 409, bad_link: 410 }[code] || 400);
 const storeKind = process.env.DATABASE_URL ? 'postgres' : 'memory';
 const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.ico':'image/x-icon'};
 const securityHeaders = {
@@ -87,6 +87,11 @@ const server = createServer(async (request, response) => {
       try { const s = await auth.login(body.email, body.password, clientIp(request)); return reply(response, 200, {user:s.user}, {'set-cookie':setCookie(request, s.token, s.maxAge)}); }
       catch (e) { if (e instanceof AuthError) return reply(response, authStatus(e.code), {error:e.code, message:e.message}); throw e; }
     }
+    if (AUTH_ON && request.method === 'POST' && url.pathname === '/api/auth/reset') {
+      const body = await readJson(request);
+      try { const u = await auth.finishReset(body.token, body.password); return reply(response, 200, {email:u.email}); }
+      catch (e) { if (e instanceof AuthError) return reply(response, authStatus(e.code), {error:e.code, message:e.message}); throw e; }
+    }
     if (AUTH_ON && request.method === 'POST' && url.pathname === '/api/auth/logout') { await auth.logout(token); return reply(response, 200, {ok:true}, {'set-cookie':setCookie(request, '', 0)}); }
     // Public, stateless demo for the landing page: no audit write, no stored data, rate limited per address.
     if (request.method === 'POST' && url.pathname === '/api/play/diagnose') {
@@ -104,10 +109,11 @@ const server = createServer(async (request, response) => {
       catch (e) { if (e instanceof AuthError) return reply(response, authStatus(e.code), {error:e.code, message:e.message}); throw e; }
     }
     const need = role => { if (auth.can(user, role)) return false; reply(response, 403, {error:'forbidden', message:`this needs the ${role} role`}); return true; };
-    if (url.pathname === '/api/users' || /^\/api\/users\/[\w-]+$/.test(url.pathname)) {
+    if (url.pathname === '/api/users' || /^\/api\/users\/[\w-]+(?:\/reset)?$/.test(url.pathname)) {
       if (need('admin')) return;
       try {
         if (request.method === 'GET' && url.pathname === '/api/users') return reply(response, 200, await auth.listUsers());
+        if (url.pathname.endsWith('/reset')) return request.method === 'POST' && AUTH_ON ? reply(response, 201, await auth.startReset(url.pathname.split('/')[3])) : reply(response, 405, {error:'method_not_allowed'});
         if (request.method === 'POST' && url.pathname === '/api/users') return reply(response, 201, await auth.createUser(await readJson(request)));
         if (request.method === 'DELETE') { await auth.deleteUser(url.pathname.split('/').pop(), user.id); return reply(response, 200, {ok:true}); }
       } catch (e) { if (e instanceof AuthError) return reply(response, authStatus(e.code), {error:e.code, message:e.message}); throw e; }
