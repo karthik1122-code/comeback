@@ -30,7 +30,7 @@
 <section class="hero"><div class="in">
   <div class="run" id="run" aria-hidden="true"><img src="/run.webp" width="1820" height="1456" alt="" fetchpriority="high"><canvas></canvas></div>
   <div class="say">
-    <h1>Win back failed payments. <span>Know when not to ask.</span></h1>
+    <h1 data-ty="back">Win back failed payments. <span>Know when not to ask.</span></h1>
     <p data-first>Comeback finds out why each payment failed, checks if it's right to ask again, and drafts the message. You approve every one.</p>
     <div class="acts" data-first><a class="btn big" href="/app.html">Open the dashboard</a><a class="btn big line" href="#rules">Try the rules</a></div>
   </div>
@@ -46,8 +46,16 @@
   <p class="note">Sample payments, checked live by the same engine the dashboard uses. Each lane above is one of them.</p>
 </div></section>
 
+<section class="journey" id="journey" aria-labelledby="jr-h"><div class="jpin">
+  <canvas id="rl" role="img" aria-label="A white ball rolls down a blue lane and waits at five gates. Each gate opens when its question is answered."></canvas>
+  <div class="jtx"><h2 class="hd" id="jr-h" data-ty="roll">Follow one payment.</h2>
+    <div class="jq" aria-live="polite"><p class="q" id="rl-q"></p><p class="a" id="rl-a"></p></div>
+    <div class="jd" id="rl-d" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <a class="btn big jgo" href="/app.html">Open the dashboard</a>
+</div></section>
+
 <section class="sec" id="work"><div class="in">
-  <h2 class="hd">One polite nudge. <span>Never a surprise charge, a second message or a quiet edit.</span></h2>
+  <h2 class="hd" data-ty="nudge">One polite nudge. <span>Never a surprise charge, a second message or a quiet edit.</span></h2>
   <div class="cards">
     <article class="card wide"><h3>Messages that fit the reason. <span>Drafted in English or Hinglish. Slide to approve.</span></h3>
       <div class="phone"><header><b>Mira Patel</b><div class="seg" id="lang" role="group" aria-label="Language"><button type="button" aria-pressed="true">English</button><button type="button" aria-pressed="false">Hinglish</button></div></header>
@@ -64,7 +72,7 @@
 </div></section>
 
 <section class="sec tint" id="rules"><div class="in">
-  <h2 class="hd">Five reasons to stop. <span>They run before anyone sees a suggestion. Try to get past them.</span></h2>
+  <h2 class="hd" data-ty="brake">Five reasons to stop. <span>They run before anyone sees a suggestion. Try to get past them.</span></h2>
   <div class="rig">
     <form id="lab">
       <div class="f"><label for="reason-in">What the bank said</label><select id="reason-in"><option value="issuer network timeout after OTP">The bank timed out</option><option value="insufficient balance">Not enough balance</option><option value="card expired">The card has expired</option><option value="Refund processed">Refund processed</option><option value="error 5012">An error with no explanation</option></select></div>
@@ -80,18 +88,18 @@
 </div></section>
 
 <section class="sec" id="proof"><div class="in proof">
-  <div><h2 class="hd">It got 13 wrong first. <span>Now it gets one wrong.</span></h2><p class="body">47 tricky failures, written by hand: typos, Hinglish, refunds that look like failures. I fixed the rules using these same cases, so expect a lower score on ones nobody has seen yet.</p>
+  <div><h2 class="hd" data-ty="swap">It got 13 wrong first. <span>Now it gets one wrong.</span></h2><p class="body">47 tricky failures, written by hand: typos, Hinglish, refunds that look like failures. I fixed the rules using these same cases, so expect a lower score on ones nobody has seen yet.</p>
     <div class="runs"><button type="button" class="on" id="r1" aria-pressed="true"><b>34 of 47</b><span>First run. 2 suggestions were unsafe</span></button><button type="button" id="r2" aria-pressed="false"><b>46 of 47</b><span>After fixing the rules. None unsafe</span></button></div></div>
   <div class="grid47" id="grid" role="group" aria-label="First run and current result"></div>
 </div></section>
 
 <section class="sec" id="limits"><div class="in">
-  <h2 class="hd">What it doesn't do yet.</h2>
+  <h2 class="hd" data-ty="flick">What it doesn't do yet.</h2>
   <ul class="limits" data-group><li><h3>No real money</h3><p>The payments here are made up, and the integration accepts Razorpay Test Mode keys only.</p></li><li><h3>No recovery rate</h3><p>It hasn't run for a real shop, so there is no honest number for how much it wins back.</p></li><li><h3>Rules, not a model</h3><p>The diagnosis is written rules. That makes it easy to check, and unusual wording can slip past.</p></li></ul>
 </div></section>
 </main>
 <footer class="foot"><div class="in">
-  <div class="end"><img src="/run.webp" width="1820" height="1456" alt="" loading="lazy"><h2>Ask once. <span>Ask kindly.</span></h2><a class="btn big white" href="/app.html">Open the dashboard</a></div>
+  <div class="end"><img src="/run.webp" width="1820" height="1456" alt="" loading="lazy"><h2 data-ty="once">Ask once. <span>Ask kindly.</span></h2><a class="btn big white" href="/app.html">Open the dashboard</a></div>
   <div class="cols"><a class="logo" href="/"><img src="/favicon.svg" width="28" height="28" alt="">Comeback</a>
     <nav aria-label="Product"><b>Product</b><a href="/app.html">Dashboard</a><a href="#work">What it does</a><a href="#rules">Stop rules</a><a href="#proof">Results</a></nav>
     <nav aria-label="Project"><b>Project</b><a href="https://github.com/karthik1122-code/recoverflow">Source code</a><a href="https://github.com/karthik1122-code/recoverflow/blob/main/ARCHITECTURE.md">Architecture</a><a href="#limits">Limits</a></nav>

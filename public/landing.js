@@ -1,9 +1,10 @@
 import { reveal, animate, inView, still } from '/reveal.js';
+import { roll } from '/roll.js';
 const $ = id => document.getElementById(id);
 const el = (tag, cls = '', text = '') => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== '') n.textContent = text; return n; };
 const nap = ms => new Promise(r => setTimeout(r, still ? 0 : ms));
 const inr = n => `₹${Math.round(n).toLocaleString('en-IN')}`;
-reveal();
+reveal(); roll();
 
 /* ---------- the real engine, asked once per payment ---------- */
 const asked = new Map();

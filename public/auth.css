@@ -3,7 +3,7 @@
 .authpage{min-height:100vh;display:grid;place-items:center;padding:24px}
 .authwrap{width:min(420px,100%);display:grid;gap:22px;justify-items:center}
 .authcard{width:100%;background:var(--panel);border:1px solid var(--line-2);border-radius:22px;padding:30px;box-shadow:var(--shadow)}
-.authcard h1{font:500 34px/1.1 Geist, system-ui, sans-serif;margin:0 0 8px}
+.authcard h1{font:500 28px/1.15 Geist, system-ui, sans-serif;margin:0 0 8px}
 .lede{color:var(--muted);margin:0 0 22px}
 .f{display:grid;gap:6px;margin-bottom:14px}.f label{font-size:13px;font-weight:600;color:var(--muted)}
 .f input,.f select{background:var(--bg-2);border:1px solid var(--line-2);border-radius:11px;padding:11px 13px;color:var(--text);font:inherit;width:100%}
@@ -15,7 +15,7 @@
 .userchip b{display:block;font-size:13.5px}.userchip span{color:var(--muted)}
 .userchip .row{display:flex;gap:8px}.userchip button,.userchip a{flex:1;text-align:center;padding:7px 8px;border:1px solid var(--line-2);border-radius:9px;background:var(--panel);color:var(--text);font:600 14px Geist,sans-serif;text-decoration:none;cursor:pointer}
 .teampage{max-width:1000px;margin:0 auto;padding:40px 24px 80px}
-.teampage h1{font:500 40px/1.1 Geist, system-ui, sans-serif;margin:0 0 6px}
+.teampage h1{font:500 30px/1.15 Geist, system-ui, sans-serif;margin:0 0 6px}
 .teamgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start;margin-top:24px}
 .teamgrid table{width:100%;border-collapse:collapse}.teamgrid th,.teamgrid td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:14px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:99}
@@ -27,11 +27,11 @@
 .teamgrid .card{margin:0;min-width:0}.teamgrid .scroll{overflow-x:auto}
 
 .pwd{width:min(440px,calc(100vw - 32px));border:0;border-radius:22px;padding:28px;background:var(--panel);color:var(--text);box-shadow:0 40px 90px -30px #0a123088}.pwd::backdrop{background:#0a123066}
-.pwd h2{font:600 28px/1.15 Geist,sans-serif;letter-spacing:-.03em;margin:0}.pwd .sub{margin:6px 0 20px;color:var(--muted);font-size:15px}.pwd .bar{display:flex;gap:10px;justify-content:flex-end}
+.pwd h2{font:600 22px/1.2 Geist,sans-serif;letter-spacing:-.03em;margin:0}.pwd .sub{margin:6px 0 20px;color:var(--muted);font-size:15px}.pwd .bar{display:flex;gap:10px;justify-content:flex-end}
 .pwd button{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--panel);color:var(--text);font:600 15px Geist,sans-serif;cursor:pointer}.pwd .go{background:var(--lime);color:var(--lime-ink);border-color:transparent}.pwd button:disabled{opacity:.6}
 
 /* sign in: the form on one side, the way back on the other */
-@media(min-width:960px){.authpage{--z:1;zoom:var(--z);grid-template-columns:minmax(460px,.8fr) minmax(0,1.2fr);place-items:stretch;padding:0;min-height:calc(100vh/var(--z));background:var(--panel)}.authpage .authwrap{place-self:center;width:min(440px,100%);justify-items:start;padding:40px 24px}.authpage .authcard{border:0;background:none;box-shadow:none;border-radius:0;padding:0}.authpage .authcard h1{font:600 60px/.96 Geist,sans-serif;letter-spacing:-.055em;margin:10px 0 14px}.authpage .lede{font-size:17px;line-height:1.45}.authpage .f label{font-size:15px}.authpage .f input{padding:14px 16px;border-radius:14px;font-size:17px}.authpage .authcard .btn{min-height:54px;border-radius:99px;font-size:17px;font-weight:600}.authpage .foot{font-size:15px}.authpage .foot a:first-child{margin-left:0}
-.authpage::after{content:"Win back the payment. Know when not to ask."/"";color:#fff;font:600 clamp(48px,calc(5.8vw/var(--z)),112px)/.95 Geist,sans-serif;letter-spacing:-.055em;padding:clamp(36px,6vh,72px);padding-right:14%;text-wrap:balance;background:url(/run.webp) 0 100%/auto 66% no-repeat,#1a3ada;background-position:right -14vw bottom -9vh}}
+@media(min-width:960px){.authpage{--z:1;zoom:var(--z);grid-template-columns:minmax(460px,.8fr) minmax(0,1.2fr);place-items:stretch;padding:0;min-height:calc(100vh/var(--z));background:var(--panel)}.authpage .authwrap{place-self:center;width:min(440px,100%);justify-items:start;padding:40px 24px}.authpage .authcard{border:0;background:none;box-shadow:none;border-radius:0;padding:0}.authpage .authcard h1{font:600 32px/1.08 Geist,sans-serif;letter-spacing:-.055em;margin:10px 0 14px}.authpage .lede{font-size:17px;line-height:1.45}.authpage .f label{font-size:15px}.authpage .f input{padding:14px 16px;border-radius:14px;font-size:17px}.authpage .authcard .btn{min-height:54px;border-radius:99px;font-size:17px;font-weight:600}.authpage .foot{font-size:15px}.authpage .foot a:first-child{margin-left:0}
+.authpage::after{content:"Win back the payment. Know when not to ask."/"";color:#fff;font:600 clamp(32px,calc(3.2vw/var(--z)),52px)/1.05 Geist,sans-serif;letter-spacing:-.055em;padding:clamp(36px,6vh,72px);padding-right:14%;text-wrap:balance;background:url(/run.webp) 0 100%/auto 66% no-repeat,#1a3ada;background-position:right -14vw bottom -9vh}}
 @media(min-width:1600px){.authpage{--z:1.12}}@media(min-width:1840px){.authpage{--z:1.24}}
 @media(prefers-reduced-motion:no-preference) and (min-width:960px){.authpage::after{animation:way 1.2s cubic-bezier(.2,.8,.2,1) both}@keyframes way{from{clip-path:inset(0 0 0 100%);background-position:right -60vw bottom -9vh}to{clip-path:inset(0)}}.authpage .authwrap>*{animation:up .7s cubic-bezier(.2,.8,.2,1) both}.authpage .authwrap>:nth-child(2){animation-delay:.07s}.authpage .authwrap>:nth-child(3){animation-delay:.14s}@keyframes up{from{opacity:0;transform:translateY(18px)}}}
