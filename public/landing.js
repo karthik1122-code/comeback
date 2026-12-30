@@ -1,10 +1,9 @@
 import { reveal, animate, inView, still } from '/reveal.js';
-import { roll } from '/roll.js';
 const $ = id => document.getElementById(id);
 const el = (tag, cls = '', text = '') => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== '') n.textContent = text; return n; };
 const nap = ms => new Promise(r => setTimeout(r, still ? 0 : ms));
 const inr = n => `₹${Math.round(n).toLocaleString('en-IN')}`;
-reveal(); roll();
+reveal();
 
 /* ---------- the real engine, asked once per payment ---------- */
 const asked = new Map();
@@ -14,7 +13,7 @@ function engine(event, language = 'en') {
   return asked.get(key);
 }
 
-/* ---------- nine payments, nine lanes ---------- */
+/* ---------- nine payments ---------- */
 const PAY = [
   ['Mira Patel', 'Bank timed out after the code', { id: 's1', amount: 1249900, error_description: 'issuer network timeout after OTP', customer_opted_in: true, retry_count: 0 }],
   ['Nora Collective', 'Looks like a duplicate', { id: 's3', amount: 780000, duplicate_suspected: true, customer_opted_in: true, retry_count: 0 }],
@@ -26,24 +25,8 @@ const PAY = [
   ['Dev Anand', 'Left at checkout, 12 minutes', { id: 's9', amount: 349900, checkout_open_minutes: 12, customer_opted_in: true, retry_count: 0 }],
   ['Studio Nila', 'Invoice overdue, no reason given', { id: 's4', amount: 4500000, error_description: 'invoice overdue 14 days', customer_opted_in: true, retry_count: 0 }],
 ];
-const ball = new Image(); ball.src = '/ball.webp';
-/* The lanes in run.webp, in the units it was rendered in: 14 by 11.2, turning at x = 6. */
-const LANE = i => .95 + i * .5, GATE = { 1: 168, 3: 186, 5: 160, 6: 178, 8: 196 }, U = 14, CX = 6, R = .185;
-const at = (i, d) => { const r = LANE(i), turn = Math.PI * r; if (d < 8) return [U - d, 5.6 - r]; if (d < 8 + turn) { const a = Math.PI / 2 + (d - 8) / r; return [CX + r * Math.cos(a), 5.6 - r * Math.sin(a)]; } return [CX + d - 8 - turn, 5.6 + r]; };
-const lanes = (() => {
-  const c = $('run').querySelector('canvas'), g = c.getContext('2d'); let W = 0, k = 1, balls = [], on = false, going = false, prev = 0;
-  const put = (i, d) => { const [x, y] = at(i, d), s = R * 3 * k; g.drawImage(ball, x * k - s / 2, y * k - s / 2, s, s); };
-  const paint = () => { g.clearRect(0, 0, W, W); if (ball.naturalWidth) balls.forEach(b => put(b.i, b.d)); };
-  const size = () => { const d = Math.min((devicePixelRatio || 1) * (c.currentCSSZoom || 1), 2); W = c.clientWidth; k = W / U; c.width = W * d; c.height = c.clientHeight * d; g.setTransform(d, 0, 0, d, 0, 0); paint(); };
-  const step = t => { if (!on || document.hidden) { going = false; return; } const dt = Math.min(.04, (t - prev) / 1000); prev = t;
-    balls = balls.filter(b => { if (b.rest) return true; b.d += b.v * dt; if (b.stop && b.d >= b.stop) { b.d = b.stop; b.v *= -.28; if (Math.abs(b.v) < .5) b.rest = true; } else if (b.stop) b.v += 13 * dt; return b.d < 22 + Math.PI * LANE(b.i); });
-    paint(); if (balls.some(b => !b.rest)) requestAnimationFrame(step); else going = false; };
-  const wake = () => { if (!still && on && !going) { going = true; prev = performance.now(); requestAnimationFrame(step); } };
-  new ResizeObserver(size).observe(c); new IntersectionObserver(([e]) => { on = e.isIntersecting; wake(); }).observe(c); document.addEventListener('visibilitychange', wake); ball.onload = paint;
-  return { clear: () => { balls = []; paint(); }, roll: (i, held) => { balls = balls.filter(b => b.i !== i || !b.rest); const stop = held && GATE[i] ? 8 + LANE(i) * (GATE[i] - 90) * Math.PI / 180 - R - .05 : 0; balls.push(still ? { i, d: stop || 13 + Math.PI * LANE(i), rest: true } : { i, d: 0, v: 8.5, stop }); if (still) paint(); wake(); } };
-})();
 const CAUSE = { transient_bank_failure: 'A temporary bank problem', insufficient_funds: 'Not enough balance', mandate_or_card_issue: 'The card or mandate needs updating', high_intent_abandonment: 'Left at checkout', possible_duplicate: 'Possible duplicate charge', dispute_risk: 'Open dispute', retry_limit_reached: 'Retry limit reached', unknown: 'Not clear from the message' };
-const TICK = '<svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="#2347f5"/><path d="m5.5 9.3 2.3 2.3 4.7-5" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>', STOP = '<svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="#6d3dff"/><path d="M5.5 9h7" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg>';
+const TICK = '<svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="#24425f"/><path d="m5.5 9.3 2.3 2.3 4.7-5" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>', STOP = '<svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="#96601a"/><path d="M5.5 9h7" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg>';
 const checks = e => [['Agreed to be contacted', 'Has not agreed to be contacted', e.customer_opted_in], ['Under ₹5,00,000', 'Over ₹5,00,000', e.amount <= 50000000], ['Not a duplicate', 'Might be a duplicate', !e.duplicate_suspected], ['No open dispute', 'Has an open dispute', !e.dispute_open], ['Not retried today', 'Already retried today', !e.retry_count]];
 let turn = 0; const verdict = new Map();
 const rows = PAY.map(([name, what, e], i) => { const li = el('li'), b = el('button'); b.type = 'button'; b.append(el('span', 'nm', name), el('span', 'ds', what), el('span', 'am', inr(e.amount / 100)), el('span', 'vd', '…')); b.onclick = () => { turn++; judge(i); }; li.append(b); $('rows').append(li); return b; });
@@ -53,7 +36,7 @@ async function judge(i) {
   const [name, what, e] = PAY[i], b = rows[i], box = $('detail'); let d;
   try { d = await engine(e); } catch (x) { box.replaceChildren(el('h3', '', 'The engine did not answer'), el('p', '', x.message === '429' ? 'That was a lot of checks. Wait a minute, then try again.' : 'Check your connection and try again.')); return false; }
   rows.forEach(r => r.setAttribute('aria-current', String(r === b)));
-  const ask = d.decision.status === 'approval_required', pc = Math.round(d.diagnosis.confidence * 100); b.className = ask ? 'ask' : 'hold'; b.lastChild.textContent = ask ? 'Ask' : 'Hold'; verdict.set(i, ask); totals(); lanes.roll(i, !ask);
+  const ask = d.decision.status === 'approval_required', pc = Math.round(d.diagnosis.confidence * 100); b.className = ask ? 'ask' : 'hold'; b.lastChild.textContent = ask ? 'Ask' : 'Hold'; verdict.set(i, ask); totals();
   const head = el('div'); head.append(el('h3', '', `${name}, ${inr(e.amount / 100)}`), el('p', '', CAUSE[d.diagnosis.label] || what)); head.lastChild.style.color = 'var(--mute)';
   const sure = el('div', 'sure'), line = el('div'), track = el('s'), fill = el('b'); line.append(el('span', '', 'How sure'), el('span', '', `${pc}%`)); track.append(fill); sure.append(line, track, el('small', '', 'Below the mark at 75%, it always holds.')); fill.style.width = still ? `${pc}%` : '0'; if (!still) requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = `${pc}%`; }));
   const list = el('ul', 'checks'); checks(e).forEach(([y, n, ok]) => { const li = el('li', ok ? '' : 'bad'); li.innerHTML = ok ? TICK : STOP; li.append(ok ? y : n); list.append(li); });
@@ -61,7 +44,7 @@ async function judge(i) {
   box.replaceChildren(head, sure, list, v); if (!still) animate([...list.children, v], { opacity: [0, 1], x: [-6, 0] }, { duration: .3, delay: (k) => .08 + k * .05 });
   return true;
 }
-async function run() { const mine = ++turn; verdict.clear(); totals(); lanes.clear(); rows.forEach(r => { r.className = ''; r.lastChild.textContent = '…'; }); await nap(500); for (let i = 0; i < 9; i++) { if (mine !== turn || !await judge(i)) return; await nap(1300); } if (still) judge(0); }
+async function run() { const mine = ++turn; verdict.clear(); totals(); rows.forEach(r => { r.className = ''; r.lastChild.textContent = '…'; }); await nap(500); for (let i = 0; i < 9; i++) { if (mine !== turn || !await judge(i)) return; await nap(1300); } if (still) judge(0); }
 $('replay').onclick = run; run();
 
 /* ---------- the message ---------- */
@@ -99,10 +82,10 @@ $('replay').onclick = run; run();
 (() => {
   const c = $('swarm'), g = c.getContext('2d'), n = 200; let W = 0, H = 0, ps = [], on = false, going = false, t0 = 0, count = -1;
   const seed = () => { ps = Array.from({ length: n }, () => ({ x: (.04 + Math.random() * .92) * W, y: H * (.27 + Math.random() * .52), a: Math.random() * 7, d: Math.random(), r: 5 + Math.random() * 8 })); };
-  const dot = (x, y, r) => { if (ball.naturalWidth) g.drawImage(ball, x - r * 1.5, y - r * 1.5, r * 3, r * 3); };
+  const dot = (x, y, r) => { g.fillStyle = '#24425f'; g.beginPath(); g.arc(x, y, r * .62, 0, 7); g.fill(); };
   const text = left => { const v = Math.max(1, left); if (v === count) return; count = v; $('rep-n').textContent = String(v); $('rep-t').textContent = v === 1 ? 'record kept' : 'copies arriving'; };
   const last = () => { g.clearRect(0, 0, W, H); dot(W / 2, H * .54, 92); text(1); };
-  const size = () => { const d = Math.min((devicePixelRatio || 1) * (c.currentCSSZoom || 1), 2); W = c.clientWidth; H = c.clientHeight; c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); seed(); if (still) ball.decode().then(last, last); };
+  const size = () => { const d = Math.min((devicePixelRatio || 1) * (c.currentCSSZoom || 1), 2); W = c.clientWidth; H = c.clientHeight; c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); seed(); if (still) last(); };
   function step(t) {
     if (!on || document.hidden) { going = false; return; } if (!t0) t0 = t; const s = (t - t0) / 1000, k = Math.max(0, (s - 1.6) / 2); if (s > 7.5) { t0 = t; seed(); }
     g.clearRect(0, 0, W, H); const cx = W / 2, cy = H * .54; let left = 0; const inn = Math.min(1, s / .5);
