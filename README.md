@@ -1,6 +1,6 @@
 # <img src="public/favicon.svg" width="28" alt=""> Comeback
 
-Formerly RecoverFlow. The repository and the demo address keep the old name so existing links work.
+Formerly RecoverFlow. The demo address keeps the old name so existing links work.
 
 [Live demo](https://recoverflow-ten.vercel.app) · [Dashboard](https://recoverflow-ten.vercel.app/app.html) · [Architecture](ARCHITECTURE.md)
 
