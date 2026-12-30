@@ -1,8 +1,8 @@
 # <img src="public/favicon.svg" width="28" alt=""> Comeback
 
-Formerly RecoverFlow. The demo address keeps the old name so existing links work.
+Formerly RecoverFlow.
 
-[Live demo](https://recoverflow-ten.vercel.app) · [Dashboard](https://recoverflow-ten.vercel.app/app.html) · [Architecture](ARCHITECTURE.md)
+[Live demo](https://comeback-karthik.vercel.app) · [Dashboard](https://comeback-karthik.vercel.app/app.html) · [Architecture](ARCHITECTURE.md)
 
 Made-up data only, Razorpay Test Mode only, and a person approves every action.
 
